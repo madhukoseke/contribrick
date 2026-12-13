@@ -314,18 +314,22 @@ const UI = (() => {
     const st = model.stats;
 
     const sourceLabel = { demo: 'Demo graph', public: 'Public graph', graphql: 'GitHub API' }[model.source] || '';
+    const stat = (label, big, sub, cls) => h('div', { class: 'stat' + (cls ? ' ' + cls : '') },
+      h('dt', null, label), h('dd', null, h('span', { class: 'big' }, big), sub ? h('span', { class: 'sub' }, sub) : null));
     const profile = h('aside', { class: 'profile' },
-      avatarImg(model, 160),
-      model.name ? h('h2', { class: 'name' }, model.name) : null,
-      h('p', { class: 'login' }, '@' + model.login),
-      h('p', { class: 'badge' }, sourceLabel),
+      h('div', { class: 'profile-head' },
+        avatarImg(model, 72),
+        h('div', { class: 'who' },
+          model.name ? h('h2', { class: 'name' }, model.name) : null,
+          h('p', { class: 'login' }, '@' + model.login),
+          h('p', { class: 'badge' }, sourceLabel))),
       h('dl', { class: 'stats' },
-        h('div', null, h('dt', null, 'Contributions'), h('dd', null, fmt(st.total))),
-        h('div', null, h('dt', null, 'Active days'), h('dd', null, fmt(st.activeDays))),
-        h('div', null, h('dt', null, 'Longest streak'), h('dd', null, plural(st.longest, 'day'))),
-        st.best ? h('div', null, h('dt', null, 'Best day'), h('dd', null, `${fmt(st.best.count)} on ${prettyDate(st.best.date, true)}`)) : null,
-        h('div', null, h('dt', null, 'Levels'), h('dd', null, `${Object.keys(P.cleared).length} / ${model.levels.length} cleared`)),
-        h('div', null, h('dt', null, 'High score'), h('dd', { class: 'gold' }, fmt(P.hi || 0)))));
+        stat('Total', fmt(st.total), 'contributions'),
+        stat('Active days', fmt(st.activeDays)),
+        stat('Best streak', fmt(st.longest), st.longest === 1 ? 'day' : 'days'),
+        st.best ? stat('Best day', fmt(st.best.count), prettyDate(st.best.date, true)) : stat('Best day', '–'),
+        stat('Cleared', String(Object.keys(P.cleared).length), `of ${plural(model.levels.length, 'level')}`),
+        stat('High score', fmt(P.hi || 0), null, 'gold')));
 
     const years = h('nav', { class: 'years', 'aria-label': 'Years' },
       model.years.map((yy) => {
@@ -350,7 +354,7 @@ const UI = (() => {
 
     const detail = h('div', { class: 'detail-card' });
     const main = h('section', { class: 'profile-main' },
-      heading,
+      h('div', { class: 'main-head' }, heading, years),
       h('div', { class: 'graph-card' },
         graphWrap,
         h('div', { class: 'legend-row' },
@@ -364,7 +368,7 @@ const UI = (() => {
         btn('◀ Change user', { kind: 'link', onclick: () => showTitle(model.login) }),
         h('div', { class: 'brand' }, 'GitBreakout'),
         soundToggles(false)),
-      h('div', { class: 'profile-layout' }, profile, main, years));
+      h('div', { class: 'profile-layout' }, profile, main));
     show('levels', node);
     Background.setMode('menu', null);
     Sound.setMusicMode('title');
@@ -373,7 +377,7 @@ const UI = (() => {
       const s = levelState(L);
       const cleared = P.cleared[L.id];
       const b = h('button', { type: 'button', class: `qcard ${s}` + (app.level === L ? ' selected' : ''), 'aria-pressed': String(app.level === L), disabled: s === 'future' || s === 'empty' ? true : null },
-        h('span', { class: 'q' }, L.short),
+        h('span', { class: 'qhead' }, h('span', { class: 'q' }, L.short), L.bricks ? thumb(L) : null),
         h('span', { class: 'range' }, L.range),
         h('span', { class: 'meta' },
           s === 'future' ? 'Not yet' :
@@ -384,6 +388,23 @@ const UI = (() => {
       b.addEventListener('click', () => selectLevel(L));
       b.addEventListener('dblclick', () => { if (levelState(L) !== 'locked') play(L); });
       return b;
+    }
+
+    function thumb(L) {
+      const cols = L.cols || 14, C = 4, G = 1;
+      const c = h('canvas', { class: 'thumb', 'aria-hidden': 'true' });
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      c.width = (cols * (C + G) - G) * dpr; c.height = (7 * (C + G) - G) * dpr;
+      c.style.width = c.width / dpr + 'px'; c.style.height = c.height / dpr + 'px';
+      const g = c.getContext('2d');
+      if (!g) return c;
+      g.scale(dpr, dpr);
+      for (const cell of L.cells || []) {
+        const lv = cell.day && cell.day.count > 0 ? clamp(cell.day.level || 1, 1, 4) : 0;
+        g.fillStyle = L.best && cell.day === L.best ? GOLD : theme.cells[lv];
+        g.fillRect(cell.col * (C + G), cell.row * (C + G), C, C);
+      }
+      return c;
     }
 
     function bossCard(L) {
@@ -570,7 +591,7 @@ const UI = (() => {
       h('ul', { class: 'powerups' }, Object.values(POWERUPS).map((p) =>
         h('li', null,
           h('img', { src: capsuleDataURL(p.key), alt: '', width: 70, height: 46 }),
-          h('div', null, h('strong', { style: { color: p.color } }, p.name), h('span', { class: 'tag' }, p.tag), h('span', { class: 'muted small' }, p.desc))))),
+          h('div', null, h('span', { class: 'pu-head' }, h('strong', { style: { color: p.color } }, p.name), h('span', { class: 'tag' }, p.tag)), h('span', { class: 'muted small' }, p.desc))))),
       h('h3', { class: 'label' }, 'Controls'),
       h('ul', { class: 'controls' },
         h('li', null, h('kbd', null, '← →'), ' or mouse: move'),
@@ -739,9 +760,12 @@ const UI = (() => {
         await sleep(skip ? 0 : 260);
         if (i < res.stars) { starEls[i].classList.add('on'); Sound.star(i); }
       }
+      if (res.stars === 3 && !REDUCED_MOTION) confetti(overlay);
       let running = run.score - bonus - res.levelScore;
+      const rowEls = $$('div', tally);
       for (let i = 0; i < rows.length; i++) {
         const v = rows[i][1];
+        rowEls[i].classList.add('in');
         const steps = skip || v === 0 ? 1 : 18;
         for (let s = 1; s <= steps; s++) {
           valEls[i].textContent = (v > 0 && i > 0 ? '+' : '') + fmt((v * s) / steps);
@@ -752,6 +776,23 @@ const UI = (() => {
       }
       totalEl.textContent = fmt(run.score);
     })();
+  }
+
+  function confetti(host) {
+    const wrap = h('div', { class: 'confetti', 'aria-hidden': 'true' });
+    const cols = [theme.accent, GOLD, ROSE, POWERUPS.multi.color, POWERUPS.wide.color];
+    for (let i = 0; i < 70; i++) {
+      const piece = h('i');
+      piece.style.left = Math.random() * 100 + '%';
+      piece.style.background = cols[i % cols.length];
+      piece.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's';
+      piece.style.animationDuration = (1.6 + Math.random() * 1.4).toFixed(2) + 's';
+      piece.style.setProperty('--dx', (Math.random() * 160 - 80).toFixed(0) + 'px');
+      piece.style.setProperty('--rot', (Math.random() * 900 - 450).toFixed(0) + 'deg');
+      wrap.append(piece);
+    }
+    host.append(wrap);
+    setTimeout(() => wrap.remove(), 3600);
   }
 
   function onOver(res) {
