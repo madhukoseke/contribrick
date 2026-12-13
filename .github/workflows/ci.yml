@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build bundle
+        run: python3 build.py
+      - name: Smoke test
+        run: node tests/smoke.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GitBreakout
+          path: GitBreakout.html
