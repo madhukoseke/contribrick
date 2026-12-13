@@ -4,6 +4,8 @@
 
 A retro arcade Breakout where the bricks are your GitHub contribution graph. Enter any username, and every year of their history becomes a campaign: one level per quarter, plus a boss level made of that year's strongest weeks. Busier days make tougher bricks.
 
+**▶ Play it now: https://madhukoseke.github.io/gitbreakout/** (try `?user=octocat`)
+
 The whole game ships as one self-contained HTML file (~150 KB, with CSS, JS and pixel fonts inlined). It has no runtime dependencies.
 
 ## Features
@@ -133,6 +135,10 @@ NODE_PATH=/tmp/gbrec/node_modules node tools/record-demo.cjs <username> http://1
 ```
 
 Recorded videos in `demo/` are git-ignored.
+
+## Deployment
+
+Every push to `main` builds the bundle, runs the smoke test, and publishes it to GitHub Pages (`.github/workflows/pages.yml`).
 
 ## Rebuilding the fonts
 
