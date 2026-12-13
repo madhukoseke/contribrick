@@ -74,8 +74,13 @@ const Sprites = (() => {
     g.save();
     roundRectPath(g, 0, 0, S, S, r);
     g.clip();
-    g.fillStyle = rgba('#000000', 0.18);
+    g.fillStyle = rgba('#000000', 0.22);
     g.fillRect(0, S - 5, S, 5);
+    // top bevel highlight + side shading -> raised glassy tile
+    g.fillStyle = rgba('#ffffff', opts.bevel != null ? opts.bevel : 0.18);
+    g.fillRect(0, 0, S, 3);
+    g.fillStyle = rgba('#000000', 0.1);
+    g.fillRect(S - 3, 0, 3, S);
     // top-left gloss
     const gl = g.createLinearGradient(0, 0, S * 0.6, S * 0.6);
     gl.addColorStop(0, 'rgba(255,255,255,' + (opts.gloss != null ? opts.gloss : 0.22) + ')');
@@ -93,30 +98,35 @@ const Sprites = (() => {
   }
 
   function ballSprite(core, halo, scale) {
-    const R = 22;
+    const R = 30, BR = 9;
     const c = makeCanvas(R * 2 * scale, R * 2 * scale);
     const g = c.getContext('2d');
     g.scale(scale, scale);
     const rg = g.createRadialGradient(R, R, 0, R, R, R);
-    rg.addColorStop(0, rgba(halo, 0.55));
-    rg.addColorStop(0.3, rgba(halo, 0.25));
+    rg.addColorStop(0, rgba(halo, 0.7));
+    rg.addColorStop(0.32, rgba(halo, 0.28));
     rg.addColorStop(1, rgba(halo, 0));
     g.fillStyle = rg;
     g.fillRect(0, 0, R * 2, R * 2);
-    const cg = g.createRadialGradient(R - 2, R - 2, 0, R, R, 7);
+    const cg = g.createRadialGradient(R - 3, R - 3, 0, R, R, BR);
     cg.addColorStop(0, '#ffffff');
-    cg.addColorStop(0.6, core);
-    cg.addColorStop(1, mixHex(core, halo, 0.5));
+    cg.addColorStop(0.55, core);
+    cg.addColorStop(1, mixHex(core, halo, 0.55));
     g.fillStyle = cg;
-    g.beginPath(); g.arc(R, R, 7, 0, TAU); g.fill();
+    g.beginPath(); g.arc(R, R, BR, 0, TAU); g.fill();
+    g.strokeStyle = rgba('#ffffff', 0.5);
+    g.lineWidth = 1;
+    g.beginPath(); g.arc(R, R, BR - 0.5, 0, TAU); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,0.9)';
+    g.beginPath(); g.arc(R - 3, R - 3.5, 2.2, 0, TAU); g.fill();
     return { canvas: c, r: R };
   }
 
   function build(th, scale) {
     const lv = [null];
-    const glows = [0, 0, 0.25, 0.45, 0.7];
+    const glows = [0, 0.06, 0.32, 0.58, 0.85];
     for (let i = 1; i <= 4; i++) {
-      lv.push(brick(th.cells[i], scale, { glow: glows[i], blur: 8 + i * 3, gloss: 0.12 + i * 0.04, edge: 0.06 + i * 0.03 }));
+      lv.push(brick(th.cells[i], scale, { glow: glows[i], blur: 6 + i * 4, gloss: 0.1 + i * 0.05, edge: 0.05 + i * 0.04, bevel: 0.08 + i * 0.05 }));
     }
     const gold = brick(GOLD, scale, {
       glow: 0.9, blur: 18, sheen: 0.35, gloss: 0.4, edge: 0.35,
@@ -134,14 +144,43 @@ const Sprites = (() => {
     {
       const g = ghost.getContext('2d');
       g.scale(scale, scale);
-      fillRoundRect(g, 0, 0, BRICK_CELL, BRICK_CELL, 7, th.cells[0]);
+      fillRoundRect(g, 0, 0, BRICK_CELL, BRICK_CELL, 7, rgba(th.cells[0], 0.45));
       roundRectPath(g, 0.5, 0.5, BRICK_CELL - 1, BRICK_CELL - 1, 7);
-      g.strokeStyle = 'rgba(255,255,255,0.05)';
+      g.strokeStyle = 'rgba(255,255,255,0.045)';
       g.lineWidth = 1;
       g.stroke();
     }
+    // crack overlays: [1] light damage, [2] heavy damage
+    const cracks = [null];
+    for (let k = 1; k <= 2; k++) {
+      const c = makeCanvas(BRICK_CELL * scale, BRICK_CELL * scale);
+      const g = c.getContext('2d');
+      g.scale(scale, scale);
+      roundRectPath(g, 0, 0, BRICK_CELL, BRICK_CELL, 7);
+      g.clip();
+      const rnd = mulberry32(1337 + k * 71);
+      const lines = k === 1 ? 2 : 4;
+      for (let L = 0; L < lines; L++) {
+        let x = BRICK_CELL * (0.3 + rnd() * 0.4), y = BRICK_CELL * (0.3 + rnd() * 0.4);
+        const a0 = rnd() * TAU;
+        const pts = [[x, y]];
+        for (let i = 0; i < 4; i++) {
+          const a = a0 + (rnd() - 0.5) * 1.2;
+          x += Math.cos(a) * (5 + rnd() * 6); y += Math.sin(a) * (5 + rnd() * 6);
+          pts.push([x, y]);
+        }
+        for (const [col, w, off] of [['rgba(255,255,255,0.28)', 1, 1], ['rgba(0,0,0,0.55)', 1.6, 0]]) {
+          g.beginPath();
+          pts.forEach(([px, py], i) => (i ? g.lineTo(px + off, py + off) : g.moveTo(px + off, py + off)));
+          g.strokeStyle = col; g.lineWidth = w; g.lineJoin = 'round'; g.stroke();
+        }
+      }
+      g.fillStyle = `rgba(0,0,0,${0.06 * k})`;
+      g.fillRect(0, 0, BRICK_CELL, BRICK_CELL);
+      cracks.push(c);
+    }
     return {
-      pad: BRICK_PAD, lv, gold, flash, ghost,
+      pad: BRICK_PAD, lv, gold, flash, ghost, cracks,
       ball: ballSprite('#ffffff', th.accent, scale),
       fire: ballSprite('#fff1c2', POWERUPS.fire.color, scale),
     };
