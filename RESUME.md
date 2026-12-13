@@ -71,6 +71,25 @@ DONE (2026-12-08 session)
   404 + network errors, demo fallback, AI play, power-ups, life loss, clear → next level, game over,
   pause, full AI clear). `.claude/launch.json` serves the folder on :8791 for browser checks.
 
+DONE (2026-12-13 session)
+- README rewritten to match the code (per-year quarter + boss levels, real scoring formula,
+  controls, deep links, debug API incl. `speed()`); MIT `LICENSE` added. (PR #1)
+- `.github/workflows/ci.yml` — on push to main + every PR: `python3 build.py` then
+  `node tests/smoke.js`; uploads `GitBreakout.html` as a run artifact.
+- `.github/workflows/pages.yml` — on push to main (or manual "Run workflow"): build + smoke test,
+  then publish `_site/` to GitHub Pages (`index.html` and `GitBreakout.html` are both the bundle,
+  plus `.nojekyll`). A failing smoke test blocks the deploy. (PR #2)
+- Pages enabled with build type "GitHub Actions"; repo homepage set to the live URL.
+- Verified live on 2026-12-13: `?user=octocat` fetched the real public graph over HTTPS,
+  a level started and played with the AI paddle.
+
+## Deploy
+Live: https://madhukoseke.github.io/gitbreakout/  (deep link: `?user=NAME`, add `&demo` for offline graph)
+- Deploys automatically: merge to `main` → "Deploy to GitHub Pages" workflow → live in ~1 min.
+- `GitBreakout.html` stays git-ignored; CI builds it, so never commit the bundle.
+- Manual redeploy: `gh workflow run pages.yml`; check runs with `gh run list --workflow pages.yml`.
+- Pages settings: repo Settings → Pages → Source "GitHub Actions" (no gh-pages branch).
+
 ## How to run
     python3 build.py                 # bundle → GitBreakout.html
     node tests/smoke.js              # smoke test (expects "all smoke checks passed")
