@@ -1,242 +1,148 @@
-# 🎮 GitBreakout
+# GitBreakout
 
-A GitHub-themed breakout game where your contribution graph becomes the game board. Play through dynamic levels based on your GitHub activity, complete with power-ups, visual effects, and a professional demo recording system.
+**Build more. Play more.**
 
-## 🎯 Features
+A retro arcade Breakout where the bricks are your GitHub contribution graph. Enter any username, and every year of their history becomes a campaign: one level per quarter, plus a boss level made of that year's strongest weeks. Busier days make tougher bricks.
 
-- **Dynamic Levels**: 12 levels generated from your GitHub contribution data
-  - 4 quarterly levels (Q1-Q4 2026)
-  - 1 boss level (Best of Year)
-  - Plus 7 additional challenge levels
-  
-- **Power-ups**:
-  - 🎾 **Multi-Ball**: Split your ball into 3 projectiles
-  - 📏 **Wide Paddle**: Increase paddle width for easier catches
-  - 🔥 **Fireball**: Penetrating ball that breaks through multiple bricks
-  - ❤️ **Extra Life**: Gain an additional life
-  
-- **Visual Polish**:
-  - Smooth animations and particle effects
-  - GitHub-style contribution graph visualization
-  - Real-time score tracking and combo system
-  - Responsive design for all screen sizes
-  
-- **Demo Recording**:
-  - Full HD (1920×1080) video recording
-  - AI paddle automation for hands-free playthrough
-  - Intelligent fast-forwarding with visual badges
-  - H.264 MP4 encoding with ffmpeg
+The whole game ships as one self-contained HTML file (~150 KB, with CSS, JS and pixel fonts inlined). It has no runtime dependencies.
 
-## 🚀 Quick Start
+## Features
 
-### Play Online
+- **Your graph is the level.** Each contribution cell is a brick. Its color level (1–4) sets how many hits it takes, and your best day of the quarter is a gold brick.
+- **Campaign per year.** Each year has Q1–Q4 levels and a "Best of YEAR" boss. The first playable quarter of every year is open, the rest unlock in order, and the boss unlocks once all four quarters are cleared. Progress is saved locally.
+- **Power-ups**, with light git puns:
+  - **Multiball**: splits the ball
+  - **Fireball**: pierces straight through bricks
+  - **Wide paddle**
+  - **Extra life** (up to 7)
+- **Combos.** Quick consecutive breaks raise a score multiplier up to ×5.
+- **Stars.** Clearing a level without losing a life earns 3 stars. Local top-8 high scores.
+- **Arcade feel.** Particles, screen shake, slow-mo on the last brick, a chiptune soundtrack and pentatonic brick notes (WebAudio), an optional CRT effect, and custom 5×7 pixel fonts.
+- **Themes.** Classic green, Halloween, Winter, Neon and Amber CRT.
+- **Works offline.** A deterministic demo graph seeded from the username, for when the network or API is unavailable.
+- **Accessible.** Keyboard, mouse and touch support, visible focus rings, and respect for `prefers-reduced-motion`.
+
+## Quick start
+
 ```bash
-# Start local server
-python3 -m http.server 8791
-
-# Open in browser
-open http://localhost:8791/GitBreakout.html
+python3 build.py                  # bundle -> GitBreakout.html
+python3 -m http.server 8791       # serve the folder
+open http://127.0.0.1:8791/GitBreakout.html
 ```
 
-### Record a Demo Video
-```bash
-# Install dependencies (one time)
-mkdir -p /tmp/gbrec && cd /tmp/gbrec && npm install playwright
+Deep links:
 
-# Record full playthrough with your GitHub username
-NODE_PATH=/tmp/gbrec/node_modules node tools/record-demo.cjs [username] [url] [output.mp4]
+- `GitBreakout.html?user=octocat` loads a user straight away
+- `GitBreakout.html?user=octocat&demo` uses the offline demo graph
 
-# Example:
-NODE_PATH=/tmp/gbrec/node_modules node tools/record-demo.cjs madhukoseke http://localhost:8791/GitBreakout.html demo/my-demo.mp4
+## Controls
+
+| Action        | Keys / input                          |
+| ------------- | ------------------------------------- |
+| Move paddle   | Mouse, `←` `→` or `A` `D`, touch drag |
+| Launch ball   | `Space` or click / tap                |
+| Pause         | `P` or `Esc` (auto-pauses on blur)    |
+| Mute          | `M`                                   |
+
+## How it works
+
+### Data
+
+Contributions come from the public [github-contributions-api](https://github-contributions-api.jogruber.de) (`/v4/{user}?y=all`). If that fails, the game can use GitHub's GraphQL API with an optional personal token, which is kept in memory only. Errors (user not found, empty graph, network, rate limit, auth) each get a clear message and offer the demo graph.
+
+`buildModel()` in `js/20-data.js` turns the raw days into years, quarters, boss levels and stats such as total, active days and longest streak.
+
+### Scoring
+
+Each broken brick scores:
+
+```
+10 × contributions that day × combo multiplier
++ 25 × brick strength
++ 500 for the gold "best day" brick
 ```
 
-## 🎮 How to Play
+The multiplier rises by 1 for every 6 consecutive breaks, up to ×5. It resets after a 2-second gap or when you lose a ball.
 
-1. **Enter Username**: Enter your GitHub username on the title screen
-2. **Select Level**: Choose a level to play
-3. **Control Paddle**: Use arrow keys or mouse to move your paddle
-4. **Break Bricks**: Hit bricks to clear the level and earn points
-5. **Collect Power-ups**: Catch falling power-ups for special abilities
-6. **Complete Campaign**: Clear all levels to finish the game
+### Power-up drops
 
-### Keyboard Controls
-- **← →** / **A D**: Move paddle left/right
-- **Mouse**: Move paddle to cursor position
-- **P**: Pause/Resume
-- **Spacebar**: Launch ball from paddle
+The drop chance grows with brick strength (6–17%). A pity timer guarantees a drop at least every 22 bricks, and gold bricks always drop one.
 
-## 🛠️ Project Structure
+### Engine
+
+The engine uses a fixed 1/240 s physics step with circle-vs-rect collision against neighbouring grid cells. The bounce angle depends on where the ball hits the paddle (up to 62°), and a minimum angle keeps the ball from flying horizontally. Ball speed ramps up as a run goes on.
+
+## Project structure
 
 ```
 gitbreakout/
-├── js/
-│   ├── 00-core.js          # Core game engine
-│   ├── 10-audio.js         # Sound effects & music
-│   ├── 20-data.js          # GitHub API integration
-│   ├── 30-fx.js            # Particle effects & animations
-│   ├── 40-game.js          # Game logic & physics
-│   ├── 50-background.js    # Background rendering
-│   └── 60-ui.js            # UI components & overlays
-├── styles.css              # Styling
-├── index.template.html     # HTML template
-├── build.py                # Build script (bundles JS + HTML)
-├── tests/
-│   └── smoke.js            # Smoke tests
-├── tools/
-│   └── record-demo.cjs     # Demo recording tool
-└── fonts/                  # Custom fonts (Contrib)
+├── js/                       # concatenated in filename order by build.py
+│   ├── 00-core.js            # constants, math, RNG, settings, themes, power-up table
+│   ├── 10-audio.js           # WebAudio sfx + chiptune sequencer
+│   ├── 20-data.js            # contribution fetching, demo graph, level model, progress
+│   ├── 30-fx.js              # sprite cache, capsules, identicons
+│   ├── 40-game.js            # game engine + renderer
+│   ├── 50-background.js      # ambient grid + animated logo
+│   └── 60-ui.js              # screens, overlays, input, high scores
+├── styles.css
+├── index.template.html       # build.py fills in fonts, CSS and JS
+├── build.py                  # -> GitBreakout.html
+├── build_font.py             # generates the Contrib pixel fonts (fontTools)
+├── fonts/                    # generated WOFF fonts + base64 bundle
+├── tests/smoke.js            # Node smoke test with a mocked DOM/canvas
+└── tools/record-demo.cjs     # Playwright demo-video recorder
 ```
 
-## 🏗️ Build & Test
+## Testing
 
-### Build Game Bundle
-```bash
-python3 build.py
-# Outputs: GitBreakout.html (~150 KB, minified)
-```
-
-### Run Tests
-```bash
-npm install  # (one time)
-node tests/smoke.js
-```
-
-### Full Build & Test
 ```bash
 python3 build.py && node tests/smoke.js
 ```
 
-## 📊 Game Mechanics
+The smoke test needs Node and no npm packages. It runs the game in a mocked DOM and canvas with a seeded RNG and covers:
 
-### Scoring System
-- **Basic brick**: 100 points
-- **Combo multiplier**: +10% per consecutive hits (max 3×)
-- **Power-up catch**: 200 bonus points
-- **Level clear**: Star bonus based on performance
+- fetch success, 404 and network errors, and the demo fallback
+- power-ups and life loss
+- level clear, moving on to the next level, game over and pause
+- a full AI-played level
 
-### Physics
-- Ball bounces off paddle, walls, and bricks
-- Paddle width increases with power-up
-- Multi-ball splitting creates unpredictable trajectories
-- Fireball penetrates through multiple bricks
+GitHub Actions runs the same check on every push and pull request.
 
-### Difficulty Scaling
-- Speed increases per level
-- Brick density increases with progression
-- Power-up spawn rates vary by difficulty
+## Debug API
 
-## 🎥 Demo Video
+The bundle exposes `window.GitBreakout`:
 
-A pre-recorded demo showing the full campaign playthrough:
-```
-demo/gitbreakout-demo-madhukoseke.mp4 (14 MB, 2:26 duration)
-- 5 levels completed with AI paddle
-- 10× fast-forwarding during calm stretches
-- Final score: 89,185
+```js
+GitBreakout.startDemo('octocat') // load a demo graph
+GitBreakout.ai(true)             // AI paddle on (false to turn off)
+GitBreakout.speed(4)             // simulation speed multiplier
+GitBreakout.spawnPowerup('fire') // drop a capsule: multi | fire | wide | life
+GitBreakout.givePowerup('wide')  // apply one immediately
+GitBreakout.forceClear()         // clear the level
+GitBreakout.loseBall()
+GitBreakout.state                // current game state
 ```
 
-## 🔗 Integration
+## Recording a demo video
 
-### GitHub API
-- Fetches user contribution data for the past year
-- Generates dynamic level layouts based on commit frequency
-- Shows contribution graph with interactive tooltips
-- Respects GitHub API rate limits
-
-### Data Model
-- Quarterly contribution summaries
-- Brick density based on commit counts
-- Level progression tied to calendar quarters
-
-## 📱 Browser Support
-
-- Chrome/Chromium 90+
-- Firefox 88+
-- Safari 14+
-- Edge 90+
-
-## 🎨 Customization
-
-Edit `styles.css` for colors and animations. The game uses CSS variables for theming:
-```css
---primary: #0969da;    /* GitHub Blue */
---success: #1a7f37;    /* Contribution Green */
---danger: #d1242f;     /* Error Red */
---warning: #9e6a03;    /* Warning Yellow */
-```
-
-## 🧪 Testing
-
-The smoke test suite validates:
-- ✅ Game initialization and UI rendering
-- ✅ Physics and collision detection
-- ✅ Power-up mechanics
-- ✅ Score tracking and progression
-- ✅ AI paddle behavior
-- ✅ Error handling and edge cases
+`tools/record-demo.cjs` drives the game with Playwright and the AI paddle, fast-forwards calm stretches (marked with a "▶▶ N×" badge), and encodes a 1920×1080 H.264 MP4 with ffmpeg.
 
 ```bash
-node tests/smoke.js
-# Output: 50+ test cases covering all major features
+mkdir -p /tmp/gbrec && (cd /tmp/gbrec && npm install playwright)
+NODE_PATH=/tmp/gbrec/node_modules node tools/record-demo.cjs <username> http://127.0.0.1:8791/GitBreakout.html demo/out.mp4
 ```
 
-## 🚀 Performance
+Recorded videos in `demo/` are git-ignored.
 
-- **Bundle Size**: ~150 KB (minified HTML + inline JS + CSS)
-- **Initial Load**: <1s on 4G
-- **60 FPS**: Smooth animations on most devices
-- **Memory**: <50 MB footprint
+## Rebuilding the fonts
 
-## 🤖 AI Paddle
+The fonts only need rebuilding when the bitmaps in `build_font.py` change:
 
-The optional AI mode:
-- Automatically tracks ball position
-- Predicts landing zone
-- Optimal paddle positioning
-- Usable in demo recording for hands-free playthroughs
-
-```js
-// Enable AI
-window.GitBreakout.ai(true);
-
-// Disable AI
-window.GitBreakout.ai(false);
+```bash
+pip install fonttools
+python3 build_font.py fonts
 ```
 
-## 📡 API Reference
+## License
 
-```js
-// Game state
-window.GitBreakout.state  // Returns current game state
-
-// Controls
-window.GitBreakout.ai(enabled)        // Toggle AI paddle
-window.GitBreakout.speed(multiplier)  // Set game speed (1 = normal)
-window.GitBreakout.spawnPowerup(type) // Spawn power-up: 'wide', 'multi', 'fire', 'life'
-
-// Debug
-window.GitBreakout.forceClear()       // Clear all bricks (debug)
-```
-
-## 🎓 Built For
-
-Hackathon project showcasing:
-- Vanilla JavaScript game development
-- Real-time physics simulation
-- API integration
-- Performance optimization
-- Video encoding and automation
-
-## 📝 License
-
-MIT License - feel free to use, modify, and distribute!
-
-## 🤝 Contributing
-
-Found a bug? Want to add a feature? Submit an issue or PR!
-
----
-
-**Play now:** https://github.com/madhukoseke/gitbreakout
-
-Happy gaming! 🎮
+[MIT](LICENSE)
