@@ -152,3 +152,7 @@ python3 build_font.py fonts
 ## License
 
 [MIT](LICENSE)
+
+## Disclaimer
+
+GitBreakout is a fan project. It is not affiliated with or endorsed by GitHub. GitHub is a trademark of GitHub, Inc.
