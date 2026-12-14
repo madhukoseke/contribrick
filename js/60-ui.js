@@ -176,7 +176,8 @@ const UI = (() => {
         h('p', { class: 'muted' }, 'Reads the official GraphQL API instead of the public scraper. Kept in memory only, never stored.'),
         tokenInput),
       scoreList,
-      h('p', { class: 'foot muted' }, IS_TOUCH ? 'Drag to move · tap to launch' : 'Mouse or ← → to move · Space to launch · P to pause · M to mute'));
+      h('p', { class: 'foot muted' }, IS_TOUCH ? 'Drag to move · tap to launch' : 'Mouse or ← → to move · Space to launch · P to pause · M to mute'),
+      h('p', { class: 'foot muted' }, 'A fan project. Not affiliated with or endorsed by GitHub.'));
     show('title', node);
     Background.setMode('title', logoSlot);
     requestAnimationFrame(() => Background.relayout());
