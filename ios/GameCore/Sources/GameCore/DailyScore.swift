@@ -1,4 +1,5 @@
-/// What happened in a few seconds of a run.
+/// What happened in a few seconds of a run. `best` means the player broke the best day
+/// themselves, before the final merge could sweep it up.
 public enum RunSquare: String, Sendable, Codable, CaseIterable {
     case quiet, bricks, lost, best, merged
 
@@ -43,30 +44,30 @@ public struct DailyScore: Sendable, Equatable, Codable {
     public init?(_ replay: Replay) {
         var moments: [(time: Double, square: RunSquare)] = []
         var time = 0.0
+        var isMerged = false
         let end = replay.playback { game, events in
-            switch game.phase {
-            case .playing where !game.hasStuckBall, .squash where !game.hasStuckBall, .merging: time += Rules.step
-            default: break
-            }
+            if (game.phase == .playing || game.phase == .squash) && !game.hasStuckBall { time += Rules.step }
             for event in events {
                 switch event {
-                case .brickBroken(let id, _, _, _):
-                    let square: RunSquare = game.bricks[id].isGold ? .best : game.phase == .merging ? .merged : .bricks
-                    moments.append((time, square))
-                case .mergeStarted: moments.append((time, .merged))
+                case .mergeStarted: isMerged = true
+                case .brickBroken(let id, _, _, _) where !isMerged:
+                    moments.append((time, game.bricks[id].isGold ? .best : .bricks))
                 case .lifeLost: moments.append((time, .lost))
                 default: break
                 }
             }
         }
         guard let end else { return nil }
-        let length = max(Self.secondsPerSquare, time / Double(Self.mostSquares))
-        let count = min(Self.mostSquares, max(1, Int((time / length).rounded(.up))))
+        let most = Self.mostSquares - (isMerged ? 1 : 0)
+        let length = max(Self.secondsPerSquare, time / Double(most))
+        let count = min(most, max(1, Int((time / length).rounded(.up))))
         var graph = Array(repeating: RunSquare.quiet, count: count)
         for moment in moments {
             let index = min(count - 1, Int(moment.time / length))
             graph[index] = .bigger(moment.square, graph[index])
         }
+        // The merge closes the run with a square of its own, so it never covers the best day.
+        if isMerged { graph.append(.merged) }
         stars = end.result.stars
         points = end.result.total
         bricksLeft = end.bricksLeft

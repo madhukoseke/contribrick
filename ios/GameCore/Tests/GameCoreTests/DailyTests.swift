@@ -34,11 +34,12 @@ struct DailyBoardTests {
 
     /// People compare scores on these walls, so a wall must never change once it is out.
     @Test func boardsNeverChange() {
-        let everything = (1...400).map { "\(Daily.board($0).rows.joined()) \(Daily.seed(for: $0))" }.joined()
-        #expect(SeededRandom.seed(from: everything) == 4_108_391_988)
+        let everything = (1...DailyLuck.picks.count).map { "\(Daily.board($0).rows.joined()) \(Daily.seed(for: $0))" }.joined()
+        #expect(SeededRandom.seed(from: everything) == 1_786_193_795)
     }
 
-    @Test("Every day is a fair game of about a minute")
+    /// `printLuck` checked every day. This samples them, to notice rule changes that spoil the balance.
+    @Test("A day is a fair game of about a minute")
     func luckIsFair() async {
         let days = Array(stride(from: 1, through: DailyLuck.picks.count, by: 13))
         let unfair = await withTaskGroup(of: String?.self) { group in
@@ -60,37 +61,50 @@ struct DailyBoardTests {
         let letters = await withTaskGroup(of: (day: Int, luck: Int?).self) { group in
             for day in 1...days {
                 group.addTask {
-                    (day, (0..<26).first { Pace(day: day, seed: Daily.seed(for: day, luck: $0)).isFair })
+                    (day, DailyLuck.letters.indices.first { Pace(day: day, seed: Daily.seed(for: day, luck: $0)).isFair })
                 }
             }
             return await group.reduce(into: [Int: Int?]()) { $0[$1.day] = $1.luck }
         }
         let text = (1...days).map { day in
-            (letters[day] ?? nil).map { String(UnicodeScalar(UInt8(ascii: "a") + UInt8($0))) } ?? "?"
+            (letters[day] ?? nil).map { String(UnicodeScalar(DailyLuck.letters[$0])) } ?? "?"
         }
         for start in stride(from: 0, to: days, by: 100) {
             print("LUCK \(text[start..<min(start + 100, days)].joined())")
         }
     }
 
-    /// How long ten computer players take on one day, half of them careful and half casual.
+    /// How ten computer players do on one day, half of them careful and half casual.
+    /// Stops at the first game that breaks a rule, because nothing can make up for it.
     private struct Pace {
         let times: [Double]
+        /// When the first brick fell.
+        let openings: [Double]
 
         init(day: Int, seed: UInt32) {
             let board = Daily.board(day)
-            times = (1...10).map { number in
+            var times: [Double] = [], openings: [Double] = []
+            for number in 1...10 {
                 var game = Game(board: board, seed: seed)
                 var player = Autoplayer(style: number.isMultiple(of: 2) ? .aims : .onlyReturns, seed: UInt32(number))
-                while !game.isFinished, game.tick < 240 * 300 {
+                var opening = Double.infinity
+                while !game.isFinished, game.tick < 240 * 150 {
                     for input in player.inputs(for: game) { game.apply(input) }
                     game.step()
+                    if opening == .infinity, game.bricksLeft < game.brickCount { opening = Double(game.tick) * Rules.step }
                 }
-                return game.phase == .cleared ? Double(game.tick) * Rules.step : .infinity
-            }.sorted()
+                times.append(game.phase == .cleared ? Double(game.tick) * Rules.step : .infinity)
+                openings.append(opening)
+                if times.last! < 25 || times.last! == .infinity || opening > 10 { break }
+            }
+            self.times = times.sorted()
+            self.openings = openings.sorted()
         }
 
-        var isFair: Bool { times[0] >= 25 && (45...75).contains(times[5]) && times[9] <= 150 }
+        var isFair: Bool {
+            times.count == 10 && times[0] >= 25 && (45...75).contains(times[5]) && times[9] < .infinity
+                && openings[5] <= 4 && openings[9] <= 10
+        }
     }
 }
 
@@ -171,8 +185,9 @@ struct DailyLogTests {
         let finished = log.finish(run().replay, day: 5)
         let score = try #require(finished)
         #expect(log.status(of: 5, today: 6) == .scored(score))
+        let before = log
         log.save(run(seconds: 10).replay, day: 5)
-        #expect(log.status(of: 5, today: 6) == .scored(score))
+        #expect(log == before)
     }
 
     @Test func olderBoardsStayOpen() {
@@ -197,22 +212,26 @@ struct DailyLogTests {
         #expect(score.graph.last == .merged)
         #expect(!score.graph.contains(.lost))
         #expect(score.graph.count <= DailyScore.mostSquares)
-        #expect(abs(score.graph.count * 5 - score.seconds) <= 5)
+        #expect(abs((score.graph.count - 1) * 5 - score.seconds) <= 5)
     }
 
-    /// The best day shows up in its own square, unless the final merge took it.
-    @Test("The best day gets a gold square", arguments: 1...12)
-    func goldShows(day: Int) throws {
-        let replay = run(day: day).replay
-        let score = try #require(DailyScore(replay))
-        var goldFell: (phase: Game.Phase, secondsLeft: Double)?
-        _ = replay.playback { game, events in
-            for case .brickBroken(let id, _, _, _) in events where game.bricks[id].isGold {
-                goldFell = (game.phase, Double(replay.lastTick - game.tick) * Rules.step)
+    /// A gold square means the best day fell before the merge, and never goes missing.
+    @Test func goldShows() throws {
+        var shown = 0
+        for day in 1...24 {
+            let replay = run(day: day).replay
+            let score = try #require(DailyScore(replay))
+            var fellInMerge: Bool?
+            _ = replay.playback { game, events in
+                for case .brickBroken(let id, _, _, _) in events where game.bricks[id].isGold {
+                    // The last brick of a merge ends it, so the game is already clearing.
+                    fellInMerge = game.phase == .merging || game.phase == .clearing
+                }
             }
+            #expect(score.graph.contains(.best) == (fellInMerge == false), "day \(day)")
+            if score.graph.contains(.best) { shown += 1 }
         }
-        let gold = try #require(goldFell)
-        #expect(score.graph.contains(.best) || gold.phase == .merging || gold.secondsLeft < 10)
+        #expect((6...23).contains(shown))
     }
 
     @Test func aLostGameIsWorthSharingToo() throws {

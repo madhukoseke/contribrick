@@ -10,6 +10,9 @@ public enum Daily {
 
     static let bricks = 46...64
     static let totalHits = 78...100
+    /// Weeks whose lowest brick, the first one the ball reaches, breaks in one hit. Without
+    /// a few of these, nothing happens for the first ten seconds.
+    static let quickStarts = 5
 
     public static func number(atUnixTime seconds: Double) -> Int {
         Int((seconds / secondsPerDay).rounded(.down)) - firstDay + 1
@@ -102,6 +105,29 @@ public enum Daily {
             let cell = pick(cells { (1...3).contains($0) })
             levels[cell.row][cell.column] += 1
         }
+        func lowest() -> [(row: Int, column: Int)] {
+            levels[0].indices.compactMap { column in
+                levels.indices.last { levels[$0][column] > 0 }.map { ($0, column) }
+            }
+        }
+        while true {
+            let front = lowest()
+            guard front.count(where: { levels[$0.row][$0.column] <= 2 }) < quickStarts else { break }
+            let onlyOneBusiest = cells { $0 == 4 }.count == 1
+            let cell = pick(front.filter {
+                let level = levels[$0.row][$0.column]
+                return level == 3 || (level == 4 && !onlyOneBusiest)
+            })
+            levels[cell.row][cell.column] = 2
+        }
+        // Make up for the lost hits farther back.
+        while hits() < totalHits.lowerBound {
+            let front = lowest()
+            let cell = pick(cells { (1...3).contains($0) }.filter { cell in
+                !front.contains { $0.row == cell.row && $0.column == cell.column }
+            })
+            levels[cell.row][cell.column] += 1
+        }
     }
 
     private static func marks(_ levels: [[Int]], _ random: inout SeededRandom) -> [String] {
@@ -171,9 +197,10 @@ enum DailyShape: CaseIterable, Sendable {
             if week == 12 { return isWeekday ? 0.25 : 0 }
             return isWeekday ? 0.1 + 0.08 * x : week > 8 ? 0.55 : 0
         case .fridayDeploy:
-            return [0, 0.22, 0.32, 0.5, 0.7, 0.98, 0][day]
+            // The ball meets Friday first, so it can't be all three-hit bricks.
+            return [0, 0.25, 0.3, 0.36, 0.44, 0.6, 0][day]
         case .sideProject:
-            return [0.9, 0.15, 0.2, 0.55, 0.2, 0.35, 0.9][day]
+            return [0.95, 0.15, 0.2, 0.55, 0.2, 0.35, 0.68][day]
         case .mergeConflict:
             let gap = min(abs(x / 2 - y), abs((12 - x) / 2 - y))
             return gap < 0.6 ? 0.92 : gap < 1.1 ? 0.55 : 0
