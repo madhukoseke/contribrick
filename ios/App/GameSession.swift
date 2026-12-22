@@ -32,6 +32,8 @@ final class GameSession {
     private(set) var hasLaunched = false
     private(set) var result: Game.Result?
     private(set) var isNewBest = false
+    /// Where the finished game landed in the high scores, if it did.
+    private(set) var place: Int?
     private(set) var best = 0
     /// Set once the day's scored try is over.
     private(set) var dailyScore: DailyScore?
@@ -39,8 +41,11 @@ final class GameSession {
     let challenge: Challenge
     var isScored: Bool { challenge.isScored }
     var title: String? {
-        guard case .daily(let day, _) = challenge else { return nil }
-        return "Daily #\(day)\n\(run.game.board.name)"
+        switch challenge {
+        case .firstWall: nil
+        case .daily(let day, _): "Daily #\(day)\n\(run.game.board.name)"
+        case .graph(let board): board.name
+        }
     }
 
     @ObservationIgnored private var run: GameRun
@@ -48,6 +53,7 @@ final class GameSession {
     @ObservationIgnored private let sound: SoundPlayer
     @ObservationIgnored private let haptics: Haptics
     @ObservationIgnored private let daily: DailyStore
+    @ObservationIgnored private let scores: ScoreStore
 
     @ObservationIgnored private var lastTime: TimeInterval?
     @ObservationIgnored private var backlog = 0.0
@@ -72,9 +78,10 @@ final class GameSession {
     private static let liftSlowdownAfter = 0.12
     private static let liftPauseAfter = 0.6
 
-    init(challenge: Challenge, daily: DailyStore, sound: SoundPlayer, haptics: Haptics) {
+    init(challenge: Challenge, daily: DailyStore, scores: ScoreStore, sound: SoundPlayer, haptics: Haptics) {
         self.challenge = challenge
         self.daily = daily
+        self.scores = scores
         self.sound = sound
         self.haptics = haptics
         let saved = Self.savedTry(challenge, daily.log)
@@ -262,19 +269,23 @@ final class GameSession {
     private func finish(_ game: Game) {
         let result = game.result
         self.result = result
+        let board = game.board
         let previousBest: Int
+        let name: String
         switch challenge {
-        case .firstWall:
-            previousBest = UserDefaults.standard.integer(forKey: "bestScore")
-            if result.total > previousBest { UserDefaults.standard.set(result.total, forKey: "bestScore") }
+        case .firstWall, .graph:
+            previousBest = scores.scores.best(on: board.id)
+            name = board.name
         case .daily(let day, let isScored):
             previousBest = daily.log.best(on: day)
+            name = "Daily #\(day)"
             if isScored {
                 dailyScore = daily.finish(run.replay, day: day)
             } else {
                 daily.practiced(day: day, points: result.total)
             }
         }
+        place = scores.record(result.total, wall: board.id, name: name)
         best = max(previousBest, result.total)
         isNewBest = result.total > previousBest
         stage = .finished
