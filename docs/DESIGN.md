@@ -112,11 +112,13 @@ ios/Config/     build settings. Your own team ID goes in a file Git ignores.
 - **No art or sound files.** Sprites, sounds and music are all made in code when the app starts.
 - **Your results stay on your phone.** Scores live in files there and are never sent anywhere. The app goes online only if you sign in with GitHub, and then it talks only to GitHub.
 
-### Open question: SpriteKit
+### Is SpriteKit fast enough?
 
 Developers have reported SpriteKit frame drops on iOS 26 (Apple feedback FB22038921), with no confirmed fix. The simulator can't settle it. Run the app with `-speedtest` on a real iPhone and keep dragging for 20 seconds. It draws a full wall, 12 balls and 600 particles.
 
 It must hold 120 fps on a ProMotion iPhone and 60 on others. If it doesn't, the renderer moves to Metal and nothing else changes.
+
+On an iPhone 13 Pro with iOS 27.3 it passed on December 22, 2026: 120 fps on average, and none of 2,400 frames late. No 60 Hz iPhone has been tried yet.
 
 ### Changing the rules
 
