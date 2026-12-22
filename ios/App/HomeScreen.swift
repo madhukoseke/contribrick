@@ -36,6 +36,9 @@ private struct HomeScreen: View {
 
     private enum Route { case pastBoards }
 
+    /// App Review asks for this link inside the app. The page is `privacy.html` in this repository.
+    private static let privacyPolicy = URL(string: "https://madhukoseke.github.io/contribrick/privacy.html")!
+
     private static var firstPath: [Route] {
         #if DEBUG
         // Launch with `-past` to open the past boards.
@@ -88,6 +91,13 @@ private struct HomeScreen: View {
                 Button("First wall") { app.play(.firstWall) }
             }
             .buttonStyle(ArcadeButton(isPrimary: false))
+            Link(destination: Self.privacyPolicy) {
+                Text("Privacy policy")
+                    .font(.pixel(16)).underline()
+                    .foregroundStyle(Color(Palette.muted))
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(.rect)
+            }
         }
     }
 }
