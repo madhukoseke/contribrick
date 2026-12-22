@@ -37,6 +37,18 @@ Deep links:
 - `Contribrick.html?user=torvalds` loads a user straight away
 - `Contribrick.html?user=rubber-duck&demo` uses the offline demo graph
 
+## iPhone app (in progress)
+
+A native version is being built in `ios/`, with its own twist: your rest days charge a "pull" that brings the ball back to you. Read [the design](docs/DESIGN.md) and [the resources](docs/RESOURCES.md) behind it.
+
+Open `ios/Contribrick.xcodeproj` in Xcode 27.2 and run it on an iOS 26 or newer simulator. No Apple account is needed. To run it on your own iPhone, follow the note in `ios/Config/Base.xcconfig`.
+
+Test the game rules on macOS or Linux:
+
+```bash
+cd ios/GameCore && swift test -c release -Xswiftc -enable-testing
+```
+
 ## Controls
 
 | Action        | Keys / input                          |
@@ -91,6 +103,8 @@ contribrick/
 ├── build.py                  # -> Contribrick.html
 ├── build_font.py             # generates the Contrib pixel fonts (fontTools)
 ├── fonts/                    # generated WOFF fonts + base64 bundle
+├── ios/                      # native iPhone app (Swift)
+├── docs/                     # design and resources for the iPhone app
 ├── tests/smoke.js            # Node smoke test with a mocked DOM/canvas
 └── tools/record-demo.cjs     # Playwright demo-video recorder
 ```

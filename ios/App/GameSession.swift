@@ -1,0 +1,324 @@
+import Foundation
+import GameCore
+import Observation
+
+/// Everything the renderer needs for one frame. It never touches the game itself,
+/// so SpriteKit could be swapped for Metal without changing anything else.
+struct Frame {
+    let game: Game
+    /// How far between the last two simulation steps this frame falls, 0 to 1.
+    let blend: Double
+    let events: [GameEvent]
+    /// Goes up when a new game starts.
+    let gameNumber: Int
+    let isRunning: Bool
+}
+
+/// Runs the simulation in real time and turns touches into inputs and events into feedback.
+@Observable
+final class GameSession {
+    enum Stage { case playing, paused, finished }
+
+    private(set) var stage = Stage.playing
+    private(set) var score = 0
+    private(set) var lives = Rules.startingLives
+    private(set) var multiplier = 1
+    /// In steps of 0.05, so the meter redraws only when it visibly changes.
+    private(set) var pulls = 1.0
+    private(set) var progress = 0.0
+    private(set) var bricksLeft = 0
+    private(set) var isWaitingToLaunch = true
+    private(set) var showsPullHint = false
+    private(set) var result: Game.Result?
+    private(set) var isNewBest = false
+    private(set) var best = UserDefaults.standard.integer(forKey: "bestScore")
+
+    let board: Board
+
+    @ObservationIgnored private var run: GameRun
+    @ObservationIgnored private var gameNumber = 0
+    @ObservationIgnored private let sound: SoundPlayer
+    @ObservationIgnored private let haptics: Haptics
+
+    @ObservationIgnored private var lastTime: TimeInterval?
+    @ObservationIgnored private var backlog = 0.0
+    /// How fast time runs. Eases toward its goal, so slow motion never snaps.
+    @ObservationIgnored private var rate = 1.0
+    @ObservationIgnored private var hitStop = 0.0
+
+    @ObservationIgnored private var paddleGoal = Rules.width / 2
+    @ObservationIgnored private var isHolding = false
+    /// Lifting to launch must not count as lifting to pause.
+    @ObservationIgnored private var pausesOnLift = false
+    @ObservationIgnored private var liftedFor = 0.0
+    @ObservationIgnored private var hasPulled = UserDefaults.standard.bool(forKey: "hasPulled")
+
+    #if DEBUG
+    /// Launch with `-demo 0` to watch the game play itself, `-demo 60` to skip a minute ahead,
+    /// `-demo end` for the last bricks, or `-demo lose` for the losing screen.
+    @ObservationIgnored private var demoPlayer: Autoplayer?
+    #endif
+
+    private static let thumbGain = 1.35
+    private static let liftSlowdownAfter = 0.12
+    private static let liftPauseAfter = 0.6
+
+    init(board: Board = .firstWall, sound: SoundPlayer = SoundPlayer(), haptics: Haptics = Haptics()) {
+        self.board = board
+        self.sound = sound
+        self.haptics = haptics
+        run = GameRun(board: board, seed: .random(in: .min ... .max))
+        sound.start()
+        haptics.start()
+        #if DEBUG
+        if UserDefaults.standard.object(forKey: "demo") != nil { startDemo() }
+        #endif
+    }
+
+    #if DEBUG
+    private func startDemo() {
+        demoPlayer = Autoplayer(style: .aims, seed: 1)
+        switch UserDefaults.standard.string(forKey: "demo") {
+        case "end":
+            while !run.game.isFinished, run.game.bricksLeft > run.game.brickCount / 6 + 2 { step() }
+        case "lose":
+            demoPlayer = nil
+            while !run.game.isFinished {
+                // Keep away from the ball.
+                let isBallOnTheRight = (run.game.balls.first?.x ?? 0) > Rules.width / 2
+                run.apply(.move(to: isBallOnTheRight ? 0 : Rules.width))
+                run.apply(.launch)
+                step()
+            }
+        default:
+            let steps = Int(UserDefaults.standard.double(forKey: "demo") / Rules.step)
+            for _ in 0..<steps where !run.game.isFinished { step() }
+        }
+        _ = run.takeEvents()
+    }
+    #endif
+
+    func restart() {
+        run = GameRun(board: board, seed: .random(in: .min ... .max))
+        gameNumber += 1
+        paddleGoal = Rules.width / 2
+        backlog = 0
+        hitStop = 0
+        rate = 1
+        pausesOnLift = false
+        result = nil
+        stage = .playing
+        sound.setMusicQuiet(false)
+        publish()
+    }
+
+    // MARK: Touch
+
+    func thumbDown() {
+        isHolding = true
+        liftedFor = 0
+        pausesOnLift = true
+        if stage == .paused {
+            stage = .playing
+            // Ease back in, so the ball never surprises you.
+            rate = 0.15
+            sound.setMusicQuiet(false)
+        }
+    }
+
+    /// `distance` is in field units.
+    func thumbMoved(_ distance: Double) {
+        guard stage == .playing else { return }
+        let half = run.game.paddle.width / 2
+        paddleGoal = min(max(paddleGoal + distance * Self.thumbGain, Rules.left + half), Rules.right - half)
+        run.apply(.move(to: paddleGoal))
+    }
+
+    func thumbUp(cancelled: Bool) {
+        isHolding = false
+        liftedFor = 0
+        guard stage == .playing, run.game.hasStuckBall else { return }
+        pausesOnLift = false
+        if !cancelled { run.apply(.launch) }
+    }
+
+    func pull() {
+        guard stage == .playing else { return }
+        run.apply(.pull)
+    }
+
+    func pause() {
+        guard stage == .playing, !run.game.isFinished else { return }
+        stage = .paused
+        isHolding = false
+        sound.setMusicQuiet(true)
+    }
+
+    func becameInactive() {
+        pause()
+        haptics.stop()
+    }
+
+    func becameActive() {
+        sound.start()
+        haptics.start()
+        lastTime = nil
+    }
+
+    // MARK: Time
+
+    /// Called once per display frame.
+    func frame(at time: TimeInterval) -> Frame {
+        let elapsed = min(max(time - (lastTime ?? time), 0), 0.1)
+        lastTime = time
+        if stage == .playing { advance(elapsed) }
+        let events = run.takeEvents()
+        for event in events { respond(to: event) }
+        publish()
+        return Frame(
+            game: run.game,
+            blend: min(1, backlog / Rules.step),
+            events: events,
+            gameNumber: gameNumber,
+            isRunning: stage == .playing
+        )
+    }
+
+    private func advance(_ elapsed: Double) {
+        let game = run.game
+        let ballIsMoving = game.balls.contains { !$0.isStuck } && (game.phase == .playing || game.phase == .squash)
+        let isLifted = !isHolding && pausesOnLift && ballIsMoving
+        liftedFor = isLifted ? liftedFor + elapsed : 0
+        if liftedFor > Self.liftPauseAfter {
+            pause()
+            return
+        }
+
+        let goal: Double = if liftedFor > Self.liftSlowdownAfter { 0.12 }
+            else if game.isFinalApproach { 0.22 }
+            else { 1 }
+        rate += (goal - rate) * min(1, elapsed * (goal < rate ? 30 : 7))
+
+        if hitStop > 0 {
+            hitStop -= elapsed
+            return
+        }
+        backlog += elapsed * rate
+        while backlog >= Rules.step {
+            backlog -= Rules.step
+            step()
+        }
+    }
+
+    private func step() {
+        #if DEBUG
+        for input in demoPlayer?.inputs(for: run.game) ?? [] { run.apply(input) }
+        #endif
+        run.step()
+    }
+
+    private func publish() {
+        let game = run.game
+        set(\.score, game.score)
+        set(\.lives, game.lives)
+        set(\.multiplier, game.multiplier)
+        set(\.pulls, (game.pulls * 20).rounded(.down) / 20)
+        set(\.progress, 1 - Double(game.bricksLeft) / Double(game.brickCount))
+        set(\.bricksLeft, game.bricksLeft)
+        set(\.isWaitingToLaunch, game.hasStuckBall)
+        set(\.showsPullHint, !hasPulled && game.pulls >= 1 && game.phase == .playing
+            && !game.hasStuckBall && (5.0...13).contains(Double(game.tick) * Rules.step))
+        if game.isFinished, stage != .finished { finish(game) }
+    }
+
+    private func set<Value: Equatable>(_ path: ReferenceWritableKeyPath<GameSession, Value>, _ value: Value) {
+        if self[keyPath: path] != value { self[keyPath: path] = value }
+    }
+
+    private func finish(_ game: Game) {
+        let result = game.result
+        self.result = result
+        isNewBest = result.total > best
+        if isNewBest {
+            best = result.total
+            UserDefaults.standard.set(best, forKey: "bestScore")
+        }
+        stage = .finished
+        sound.setMusicQuiet(true)
+    }
+
+    // MARK: Feedback
+
+    func starAppeared(_ star: Int) {
+        sound.play(.rest(step: star + 1))
+        haptics.play(star == 3 ? .gold : .powerUp)
+    }
+
+    private func respond(to event: GameEvent) {
+        let bricks = run.game.bricks
+        switch event {
+        case .launched:
+            sound.play(.launch)
+            haptics.play(.tap)
+        case .paddleHit(_, let offset):
+            sound.play(.paddle(step: Int((offset * 4).rounded())))
+            haptics.play(.paddle)
+        case .wallHit:
+            sound.play(.wall)
+        case .brickHit(let id, let combo):
+            sound.play(.brickHit(note: note(row: bricks[id].row, combo: combo)))
+            haptics.play(.brickHit)
+        case .brickBroken(let id, let combo, _, let byFire):
+            let brick = bricks[id]
+            if brick.isGold {
+                sound.play(.gold)
+                haptics.play(.gold)
+                hitStop = 0.06
+            } else {
+                sound.play(byFire ? .burn : .brickBreak(note: note(row: brick.row, combo: combo), strength: brick.maxHits))
+                haptics.play(.brickBreak(strength: brick.maxHits))
+            }
+        case .restCollected:
+            sound.play(.rest(step: run.game.restTiles.count(where: \.isCollected) % 5))
+            haptics.play(.rest)
+        case .pullCharged:
+            sound.play(.charged)
+        case .pulled:
+            sound.play(.pull)
+            haptics.play(.pull)
+            if !hasPulled {
+                hasPulled = true
+                UserDefaults.standard.set(true, forKey: "hasPulled")
+            }
+        case .pullDenied:
+            sound.play(.denied)
+            haptics.play(.denied)
+        case .capsuleDropped:
+            sound.play(.drop)
+        case .capsuleCaught(let kind, _):
+            sound.play(.powerUp(kind))
+            haptics.play(.powerUp)
+        case .ballLost:
+            break
+        case .lifeLost:
+            sound.play(.lose)
+            haptics.play(.lose)
+        case .squashStarted:
+            sound.play(.squash)
+            haptics.play(.powerUp)
+        case .mergeStarted:
+            hitStop = 0.09
+            haptics.play(.gold)
+        case .cleared:
+            sound.play(.clear)
+            haptics.play(.clear)
+        case .gameOver:
+            sound.play(.over)
+        }
+    }
+
+    /// Higher rows and longer combos climb the scale, like the web game.
+    private func note(row: Int, combo: Int) -> Int {
+        min(6 - row + combo / 3, 19)
+    }
+}
