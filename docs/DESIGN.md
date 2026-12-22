@@ -37,6 +37,32 @@ Test players never tire and rarely miss. Real thumbs have the last word.
 
 The first idea was a tap. But lifting your thumb already means "launch" or "pause", so a tap would do two things at once. A quick downward flick is hard to do by accident while steering, and it matches what the ball does. A second-finger tap also works.
 
+## The Daily Board
+
+One wall a day, the same for everyone. It changes at midnight UTC, and board 1 was 1 December 2026.
+
+- **One scored try.** It starts when the first ball leaves the paddle, so looking is free. Pause, close the app or fall asleep, and it waits for you, even past midnight.
+- **Then play for fun.** After the scored try, and on every older board, you can play as often as you like.
+- **Something to share.** The result is a few lines of text: stars, points, time, and the run drawn like a contribution graph, one square for every five seconds. It shows how your run went and nothing about the wall.
+- **No streak.** Nothing counts the days you missed, and past boards never point them out.
+
+```
+Contribrick Daily #22
+⭐⭐⭐ 12,480 in 1:02
+⬛🟩🟨🟩🟥🟩🟩
+⬛🟪
+```
+
+🟩 bricks broken, 🟨 the best day, if you dug it out before the merge did, 🟥 a lost ball, 🟪 the squash merge, ⬛ nothing broken.
+
+### Where the walls come from
+
+Twelve shapes, each a way a quarter can go: Release week, Friday deploy, Side project, Merge conflict and so on. Every shape comes up once before any repeats. The phone makes the wall itself from the day's number, so there is no server and it works offline.
+
+Each wall is evened out to 46 to 64 bricks and 78 to 100 hits. At least five weeks start with a one-hit brick, so something breaks right away. Luck is shared too: everyone gets the same power-ups from the same bricks. That made a few days silly, such as one where nearly everybody won in ten seconds. So ten computer players tried every day in advance, and `DailyLuck.swift` holds the first luck seed that gave a quick start and a fair game of about a minute. It covers three years.
+
+**Walls that are already out must never change,** because people have shared scores on them. The `boardsNeverChange` test guards that.
+
 ## Fair scoring
 
 Points come from a brick's level, 1 to 4, never from the raw number of contributions. Writing a thousand tiny commits earns nothing extra.
@@ -62,7 +88,8 @@ ios/Config/     build settings. Your own team ID goes in a file Git ignores.
 - **The rules know nothing about the screen.** `GameCore` takes inputs and gives back state and events. The same seed and inputs always replay the same game, on any platform.
 - **The renderer is replaceable.** Each frame, it gets a `Frame` and draws it. It cannot change the game.
 - **Every device plays the same field,** 720 by 1200 units, so scores compare fairly.
-- **Nothing is downloaded or recorded.** Sprites, sounds and music are all made in code when the app starts.
+- **No art or sound files.** Sprites, sounds and music are all made in code when the app starts.
+- **Your results stay on your phone.** Daily scores live in one file there, and nothing is sent anywhere.
 
 ### Open question: SpriteKit
 
@@ -76,3 +103,4 @@ If a change alters how games play out:
 
 1. Raise `Rules.version`, so old replays aren't replayed under new rules. Before the first release it stays at 1.
 2. Update the fingerprint in the `everyPlatformAgrees` test.
+3. If daily boards are no longer a fair game of about a minute, add luck for days that are not out yet. The note in `DailyLuck.swift` says how. Leave past days alone.
