@@ -7,4 +7,8 @@
 PRODUCT_BUNDLE_IDENTIFIER = io.github.madhukoseke.contribrick
 CODE_SIGN_STYLE = Automatic
 
+// The client ID of the OAuth app on GitHub that signs people in. It is public, not a secret.
+// While it is empty, the app hides everything about GitHub.
+GITHUB_CLIENT_ID =
+
 #include? "Local.xcconfig"

@@ -14,7 +14,8 @@ public struct DailyLog: Sendable, Equatable, Codable {
     }
 
     private var scores: [Int: DailyScore] = [:]
-    private var bests: [Int: Int] = [:]
+    /// The highest points on each board that was finished, scored or not.
+    public private(set) var bests: [Int: Int] = [:]
     private var unfinished: [Int: Replay] = [:]
 
     public init() {}

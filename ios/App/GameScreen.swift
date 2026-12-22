@@ -208,6 +208,10 @@ private struct ResultOverlay: View {
                     .buttonStyle(ArcadeButton(isPrimary: true))
                     .padding(.top, 8)
             }
+            if case .graph = session.challenge {
+                Button("Your walls") { app.goHome(to: .graph) }
+                    .buttonStyle(ArcadeButton(isPrimary: false))
+            }
             Button("Home") { app.goHome() }
                 .buttonStyle(ArcadeButton(isPrimary: false))
         }
@@ -215,6 +219,11 @@ private struct ResultOverlay: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.black.opacity(0.72))
         .accessibilityAddTraits(.isModal)
+    }
+
+    private var bestText: String {
+        if session.place == 1 { return "New high score!" }
+        return session.isNewBest ? "New best!" : "Best \(session.best.formatted())"
     }
 
     @ViewBuilder private var points: some View {
@@ -237,7 +246,7 @@ private struct ResultOverlay: View {
                 row(won ? "Total" : "Score", result.total, isTotal: true)
             }
             .frame(maxWidth: 300)
-            Text(session.isNewBest ? "New best!" : "Best \(session.best.formatted())")
+            Text(bestText)
                 .font(.pixel(24))
                 .foregroundStyle(Color(session.isNewBest ? Palette.gold : Palette.muted))
         }
@@ -283,16 +292,19 @@ struct StarRow: View {
 
 struct ArcadeButton: ButtonStyle {
     let isPrimary: Bool
+    /// Fills the space it gets, so small buttons can sit side by side.
+    var isCompact = false
 
     func makeBody(configuration: Configuration) -> some View {
         let face = isPrimary ? Color(UIColor.hex(0x14805a)) : Color(UIColor.hex(0x1d2632))
         let edge = isPrimary ? Color(UIColor.hex(0x0a4632)) : Color(UIColor.hex(0x0d131b))
         configuration.label
-            .font(.pixel(isPrimary ? 32 : 24))
+            .font(.pixel(isCompact ? 16 : isPrimary ? 32 : 24))
             .lineLimit(1)
             .foregroundStyle(.white)
-            .padding(.horizontal, 28)
+            .padding(.horizontal, isCompact ? 8 : 28)
             .padding(.vertical, isPrimary ? 18 : 14)
+            .frame(maxWidth: isCompact ? .infinity : nil)
             .background(face, in: .rect(cornerRadius: 10))
             .offset(y: configuration.isPressed ? 4 : 0)
             .background(edge, in: .rect(cornerRadius: 10).offset(y: 5))

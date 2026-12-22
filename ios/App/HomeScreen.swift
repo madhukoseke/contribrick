@@ -28,28 +28,16 @@ struct RootView: View {
 // MARK: - Home
 
 private struct HomeScreen: View {
-    let app: AppModel
+    @Bindable var app: AppModel
     /// Coming back to the app the next morning has to show the new day at once.
     @Environment(\.scenePhase) private var scenePhase
-
-    @State private var path = Self.firstPath
-
-    private enum Route { case pastBoards }
 
     /// App Review asks for this link inside the app. The page is `privacy.html` in this repository.
     private static let privacyPolicy = URL(string: "https://madhukoseke.github.io/contribrick/privacy.html")!
 
-    private static var firstPath: [Route] {
-        #if DEBUG
-        // Launch with `-past` to open the past boards.
-        if ProcessInfo.processInfo.arguments.contains("-past") { return [.pastBoards] }
-        #endif
-        return []
-    }
-
     var body: some View {
         let _ = scenePhase
-        NavigationStack(path: $path) {
+        NavigationStack(path: $app.path) {
             GeometryReader { proxy in
                 ScrollView {
                     TimelineView(.everyMinute) { _ in
@@ -63,7 +51,13 @@ private struct HomeScreen: View {
             }
             .background(Color(Palette.glass))
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: Route.self) { _ in PastBoards(app: app) }
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .pastBoards: PastBoards(app: app)
+                case .graph: GraphScreen(app: app)
+                case .scores: ScoresScreen(app: app)
+                }
+            }
         }
     }
 
@@ -84,13 +78,23 @@ private struct HomeScreen: View {
                 Button("Finish Daily #\(today - 1)") { app.playDaily(today - 1) }
                     .buttonStyle(ArcadeButton(isPrimary: false))
             }
-            VStack(spacing: 18) {
-                if today > 1 {
-                    NavigationLink("Past boards", value: Route.pastBoards)
+            Grid(horizontalSpacing: 14, verticalSpacing: 18) {
+                GridRow {
+                    if app.graph.isAvailable {
+                        NavigationLink("Your graph", value: Route.graph)
+                    }
+                    NavigationLink("High scores", value: Route.scores)
+                        .gridCellColumns(app.graph.isAvailable ? 1 : 2)
                 }
-                Button("First wall") { app.play(.firstWall) }
+                GridRow {
+                    if today > 1 {
+                        NavigationLink("Past boards", value: Route.pastBoards)
+                    }
+                    Button("First wall") { app.play(.firstWall) }
+                        .gridCellColumns(today > 1 ? 1 : 2)
+                }
             }
-            .buttonStyle(ArcadeButton(isPrimary: false))
+            .buttonStyle(ArcadeButton(isPrimary: false, isCompact: true))
             Link(destination: Self.privacyPolicy) {
                 Text("Privacy policy")
                     .font(.pixel(16)).underline()
@@ -163,7 +167,7 @@ private struct PastBoards: View {
         ScrollView {
             TimelineView(.everyMinute) { _ in
                 let today = DailyStore.today
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14)], spacing: 14) {
+                LazyVGrid(columns: WallGrid.columns, spacing: 14) {
                     ForEach((1..<max(2, today)).reversed(), id: \.self) { day in
                         Button { app.playDaily(day) } label: { tile(day: day, today: today) }
                             .buttonStyle(.plain)
@@ -178,24 +182,40 @@ private struct PastBoards: View {
     }
 
     private func tile(day: Int, today: Int) -> some View {
-        let board = Daily.board(day)
-        return VStack(alignment: .leading, spacing: 10) {
+        WallTile(board: Daily.board(day), number: "#\(day)") {
+            switch app.daily.log.status(of: day, today: today) {
+            case .scored(let score):
+                Text(score.points, format: .number).foregroundStyle(Color(Palette.gold))
+            case .unfinished:
+                Text("Carry on").foregroundStyle(Color(Theme.phosphor.accent))
+            case .ready, .open:
+                let best = app.daily.log.best(on: day)
+                if best > 0 { Text(best, format: .number).foregroundStyle(Color(Palette.text)) }
+            }
+        }
+    }
+}
+
+// MARK: - Shared pieces
+
+/// A wall to pick from a list: its picture, its name, and how it went.
+struct WallTile<Status: View>: View {
+    let board: Board
+    var number: String?
+    @ViewBuilder let status: Status
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
             WallPreview(board: board)
             Text(board.name)
                 .font(.pixel(16)).lineLimit(1).minimumScaleFactor(0.7)
                 .foregroundStyle(Color(Palette.text))
             HStack {
-                Text("#\(day)").foregroundStyle(Color(Palette.muted))
-                Spacer()
-                switch app.daily.log.status(of: day, today: today) {
-                case .scored(let score):
-                    Text(score.points, format: .number).foregroundStyle(Color(Palette.gold))
-                case .unfinished:
-                    Text("Carry on").foregroundStyle(Color(Theme.phosphor.accent))
-                case .ready, .open:
-                    let best = app.daily.log.best(on: day)
-                    if best > 0 { Text(best, format: .number).foregroundStyle(Color(Palette.text)) }
+                if let number {
+                    Text(number).foregroundStyle(Color(Palette.muted))
+                    Spacer()
                 }
+                status
             }
             .font(.pixel(16))
         }
@@ -206,7 +226,9 @@ private struct PastBoards: View {
     }
 }
 
-// MARK: - Shared pieces
+enum WallGrid {
+    static let columns = [GridItem(.adaptive(minimum: 150), spacing: 14)]
+}
 
 /// A small picture of a wall.
 struct WallPreview: View {

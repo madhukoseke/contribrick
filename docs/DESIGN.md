@@ -63,6 +63,23 @@ Each wall is evened out to 46 to 64 bricks and 78 to 100 hits. At least five wee
 
 **Walls that are already out must never change,** because people have shared scores on them. The `boardsNeverChange` test guards that.
 
+## Your own graph
+
+Sign in with GitHub, if you like, and your contribution graph becomes walls: one for every quarter, and one made of each year's 13 best weeks.
+
+- **Always optional.** The first ball, the first wall and every daily board work without it.
+- **A quiet quarter is left out,** with no comment. A wall needs at least 8 bricks. A year with no full quarter can still have a wall of its best weeks.
+- **Days that haven't happened are gaps,** not rest days, so they never charge a pull.
+- **The graph stays on the phone,** so the walls work offline. It is read again when you open the screen, at most once an hour.
+
+It uses GitHub's own API through the [device flow](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#device-flow): the app shows a code, and you enter it on github.com. That needs no server and no secret, and it asks for no scopes, so it can only read public information. The web game uses a service that scrapes GitHub instead. App Review guideline 5.2.2 asks for permission to use a third-party service, so the app doesn't.
+
+To turn it on, set `GITHUB_CLIENT_ID` in `ios/Config/Base.xcconfig`. Without one, the app hides everything about GitHub.
+
+## High scores
+
+Your ten best games, on any wall, plus your best on each one. They are only ever yours, and they never leave the phone.
+
 ## Fair scoring
 
 Points come from a brick's level, 1 to 4, never from the raw number of contributions. Writing a thousand tiny commits earns nothing extra.
@@ -81,6 +98,7 @@ We found no good evidence that games make people ship more. So this one celebrat
 
 ```
 ios/GameCore/   the rules, in plain Swift. No Apple-only frameworks.
+                GitHubGraph, next to them, reads your graph. Only it goes online.
 ios/App/        what you see, hear and feel
 ios/Config/     build settings. Your own team ID goes in a file Git ignores.
 ```
@@ -90,7 +108,7 @@ ios/Config/     build settings. Your own team ID goes in a file Git ignores.
 - **Every device plays the same field,** 720 by 1200 units, so scores compare fairly.
 - **iPhone only, for now.** An update can add iPad, but Apple does not let a released app drop a device type. iPads can still run the iPhone app.
 - **No art or sound files.** Sprites, sounds and music are all made in code when the app starts.
-- **Your results stay on your phone.** Daily scores live in one file there, and nothing is sent anywhere.
+- **Your results stay on your phone.** Scores live in files there and are never sent anywhere. The app goes online only if you sign in with GitHub, and then it talks only to GitHub.
 
 ### Open question: SpriteKit
 
