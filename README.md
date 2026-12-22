@@ -1,10 +1,10 @@
-# GitBreakout
+# Contribrick
 
 **Build more. Play more.**
 
-A retro arcade Breakout where the bricks are your GitHub contribution graph. Enter any username, and every year of their history becomes a campaign: one level per quarter, plus a boss level made of that year's strongest weeks. Busier days make tougher bricks.
+A retro arcade brick breaker where the bricks are your GitHub contribution graph. Enter any username, and every year of their history becomes a campaign: one level per quarter, plus a boss level made of that year's strongest weeks. Busier days make tougher bricks.
 
-**▶ Play it now: https://madhukoseke.github.io/gitbreakout/** (try `?user=octocat`)
+**▶ Play it now: https://madhukoseke.github.io/contribrick/**
 
 The whole game ships as one self-contained HTML file (~150 KB, with CSS, JS and pixel fonts inlined). It has no runtime dependencies.
 
@@ -20,22 +20,22 @@ The whole game ships as one self-contained HTML file (~150 KB, with CSS, JS and 
 - **Combos.** Quick consecutive breaks raise a score multiplier up to ×5.
 - **Stars.** Clearing a level without losing a life earns 3 stars. Local top-8 high scores.
 - **Arcade feel.** Particles, screen shake, slow-mo on the last brick, a chiptune soundtrack and pentatonic brick notes (WebAudio), an optional CRT effect, and custom 5×7 pixel fonts.
-- **Themes.** Classic green, Halloween, Winter, Neon and Amber CRT.
+- **Themes.** Phosphor green, Halloween, Winter, Neon and Amber CRT.
 - **Works offline.** A deterministic demo graph seeded from the username, for when the network or API is unavailable.
 - **Accessible.** Keyboard, mouse and touch support, visible focus rings, and respect for `prefers-reduced-motion`.
 
 ## Quick start
 
 ```bash
-python3 build.py                  # bundle -> GitBreakout.html
+python3 build.py                  # bundle -> Contribrick.html
 python3 -m http.server 8791       # serve the folder
-open http://127.0.0.1:8791/GitBreakout.html
+open http://127.0.0.1:8791/Contribrick.html
 ```
 
 Deep links:
 
-- `GitBreakout.html?user=octocat` loads a user straight away
-- `GitBreakout.html?user=octocat&demo` uses the offline demo graph
+- `Contribrick.html?user=torvalds` loads a user straight away
+- `Contribrick.html?user=rubber-duck&demo` uses the offline demo graph
 
 ## Controls
 
@@ -77,7 +77,7 @@ The engine uses a fixed 1/240 s physics step with circle-vs-rect collision again
 ## Project structure
 
 ```
-gitbreakout/
+contribrick/
 ├── js/                       # concatenated in filename order by build.py
 │   ├── 00-core.js            # constants, math, RNG, settings, themes, power-up table
 │   ├── 10-audio.js           # WebAudio sfx + chiptune sequencer
@@ -88,7 +88,7 @@ gitbreakout/
 │   └── 60-ui.js              # screens, overlays, input, high scores
 ├── styles.css
 ├── index.template.html       # build.py fills in fonts, CSS and JS
-├── build.py                  # -> GitBreakout.html
+├── build.py                  # -> Contribrick.html
 ├── build_font.py             # generates the Contrib pixel fonts (fontTools)
 ├── fonts/                    # generated WOFF fonts + base64 bundle
 ├── tests/smoke.js            # Node smoke test with a mocked DOM/canvas
@@ -112,17 +112,17 @@ GitHub Actions runs the same check on every push and pull request.
 
 ## Debug API
 
-The bundle exposes `window.GitBreakout`:
+The bundle exposes `window.Contribrick`:
 
 ```js
-GitBreakout.startDemo('octocat') // load a demo graph
-GitBreakout.ai(true)             // AI paddle on (false to turn off)
-GitBreakout.speed(4)             // simulation speed multiplier
-GitBreakout.spawnPowerup('fire') // drop a capsule: multi | fire | wide | life
-GitBreakout.givePowerup('wide')  // apply one immediately
-GitBreakout.forceClear()         // clear the level
-GitBreakout.loseBall()
-GitBreakout.state                // current game state
+Contribrick.startDemo('rubber-duck') // load a demo graph
+Contribrick.ai(true)             // AI paddle on (false to turn off)
+Contribrick.speed(4)             // simulation speed multiplier
+Contribrick.spawnPowerup('fire') // drop a capsule: multi | fire | wide | life
+Contribrick.givePowerup('wide')  // apply one immediately
+Contribrick.forceClear()         // clear the level
+Contribrick.loseBall()
+Contribrick.state                // current game state
 ```
 
 ## Recording a demo video
@@ -131,7 +131,7 @@ GitBreakout.state                // current game state
 
 ```bash
 mkdir -p /tmp/gbrec && (cd /tmp/gbrec && npm install playwright)
-NODE_PATH=/tmp/gbrec/node_modules node tools/record-demo.cjs <username> http://127.0.0.1:8791/GitBreakout.html demo/out.mp4
+NODE_PATH=/tmp/gbrec/node_modules node tools/record-demo.cjs <username> http://127.0.0.1:8791/Contribrick.html demo/out.mp4
 ```
 
 Recorded videos in `demo/` are git-ignored.
@@ -159,4 +159,4 @@ The live site can count visits and level starts, clears and game overs with [Goa
 
 ## Disclaimer
 
-GitBreakout is a fan project. It is not affiliated with or endorsed by GitHub. GitHub is a trademark of GitHub, Inc.
+Contribrick is a fan project. It is not affiliated with or endorsed by GitHub. GitHub is a trademark of GitHub, Inc.

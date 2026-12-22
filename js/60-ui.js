@@ -93,7 +93,7 @@ const UI = (() => {
   }
 
   /* ---------------- high scores ---------------- */
-  function loadScores() { return store.get('gitbreakout:scores', []) || []; }
+  function loadScores() { return store.get('contribrick:scores', []) || []; }
   function recordScore(run, levelTitle) {
     if (!run || run.score <= 0) return false;
     const list = loadScores();
@@ -102,7 +102,7 @@ const UI = (() => {
     if (i >= 0) { if (list[i].score >= run.score) return false; list[i] = entry; } else list.push(entry);
     list.sort((a, b) => b.score - a.score);
     const top = list.slice(0, 8);
-    store.set('gitbreakout:scores', top);
+    store.set('contribrick:scores', top);
     return top.some((s) => s.id === run.id) && top[0].id === run.id;
   }
 
@@ -164,12 +164,12 @@ const UI = (() => {
 
     const logoSlot = h('div', { class: 'logo-slot', 'aria-hidden': 'true' });
     const node = h('main', { class: 'screen title-screen' },
-      h('h1', { class: 'sr-only' }, 'GitBreakout'),
+      h('h1', { class: 'sr-only' }, 'Contribrick'),
       logoSlot,
       h('p', { class: 'tagline' }, 'Build more. Play more.'),
       h('p', { class: 'lede' }, 'Your GitHub contribution graph is the brick wall. Busy days are tougher bricks.'),
       form, err, chips,
-      h('p', { class: 'demo-line' }, btn('No internet? Play a demo graph', { kind: 'link', onclick: () => startLoad(input.value.trim() || 'octocat', true) })),
+      h('p', { class: 'demo-line' }, btn('No internet? Play a demo graph', { kind: 'link', onclick: () => startLoad(input.value.trim() || DEMO_LOGIN, true) })),
       h('div', { class: 'title-options' }, swatches, soundToggles(true)),
       h('details', { class: 'token' },
         h('summary', null, 'Use a GitHub token (optional)'),
@@ -368,7 +368,7 @@ const UI = (() => {
     const node = h('main', { class: 'screen levels-screen' },
       h('header', { class: 'topbar' },
         btn('◀ Change user', { kind: 'link', onclick: () => showTitle(model.login) }),
-        h('div', { class: 'brand' }, 'GitBreakout'),
+        h('div', { class: 'brand' }, 'Contribrick'),
         soundToggles(false)),
       h('div', { class: 'profile-layout' }, profile, main));
     show('levels', node);
@@ -573,7 +573,7 @@ const UI = (() => {
   function showGame() {
     const L = app.level;
     track('level-start');
-    gameCanvas = h('canvas', { class: 'game-canvas', 'aria-label': `GitBreakout: ${L.title}. Use mouse or arrow keys to move the paddle.`, role: 'img' });
+    gameCanvas = h('canvas', { class: 'game-canvas', 'aria-label': `Contribrick: ${L.title}. Use mouse or arrow keys to move the paddle.`, role: 'img' });
     overlay = h('div', { class: 'overlay', hidden: true });
     const pauseBtn = h('button', { type: 'button', class: 'pause-btn', 'aria-label': 'Pause' }, 'II');
     pauseBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePause(); });
@@ -857,7 +857,7 @@ const UI = (() => {
         ]);
       }
     } catch (e) { /* fonts are a nicety */ }
-    track('/gitbreakout/', false);
+    track('/contribrick/', false);
     Background.init($('#bg'));
     const unlockAudio = () => {
       Sound.init();
@@ -881,7 +881,7 @@ const UI = (() => {
     get app() { return app; },
     startLoad, showTitle, showLevels,
     async startDemo(login) {
-      const model = buildModel(demoGraph(login || 'octocat'));
+      const model = buildModel(demoGraph(login || DEMO_LOGIN));
       app.model = model;
       app.progress = loadProgress(model);
       app.year = model.years[0];
@@ -895,7 +895,7 @@ const UI = (() => {
 })();
 
 /* ---------- debug hooks ---------- */
-window.GitBreakout = {
+window.Contribrick = {
   startDemo: (login) => UI.startDemo(login),
   forceClear: () => Game.forceClear(),
   spawnPowerup: (type) => Game.spawnPowerup(type || 'multi'),

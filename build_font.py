@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-GitBreakout pixel font generator.
+Contribrick pixel font generator.
 
 Builds two WOFF fonts from one 5x7 (+1 descender row) bitmap glyph set:
   * "Contrib"      - solid pixels, traced into clean outlines (UI / body text)

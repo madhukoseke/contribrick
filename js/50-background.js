@@ -2,24 +2,23 @@
    Background — ambient contribution grid, title logo, attract-mode ball
    ========================================================================== */
 
-/* 4x5 letters (I is one column wide) → 51 columns + 1-cell margins = 53 x 7. */
+/* 5-row letters (I is one column wide, N is five), centered on a 53 x 7 grid. */
 const LOGO_GLYPHS = {
-  G: ['.###', '#...', '#.##', '#..#', '.###'],
+  C: ['.###', '#...', '#...', '#...', '.###'],
+  N: ['#...#', '##..#', '#.#.#', '#..##', '#...#'],
   I: ['#', '#', '#', '#', '#'],
   T: ['####', '.##.', '.##.', '.##.', '.##.'],
   B: ['###.', '#..#', '###.', '#..#', '###.'],
   R: ['###.', '#..#', '###.', '#.#.', '#..#'],
-  E: ['####', '#...', '###.', '#...', '####'],
-  A: ['.##.', '#..#', '####', '#..#', '#..#'],
   K: ['#..#', '#.#.', '##..', '#.#.', '#..#'],
   O: ['.##.', '#..#', '#..#', '#..#', '.##.'],
-  U: ['#..#', '#..#', '#..#', '#..#', '.##.'],
 };
 const LOGO_COLS = 53, LOGO_ROWS = 7;
 
 function logoBitmap(word) {
   const rows = Array.from({ length: LOGO_ROWS }, () => new Array(LOGO_COLS).fill(0));
-  let x = 1;
+  const width = Array.from(word).reduce((w, ch) => w + LOGO_GLYPHS[ch][0].length + 1, -1);
+  let x = Math.floor((LOGO_COLS - width) / 2);
   for (const ch of word) {
     const gl = LOGO_GLYPHS[ch];
     for (let r = 0; r < 5; r++) for (let c = 0; c < gl[r].length; c++) if (gl[r][c] === '#') rows[r + 1][x + c] = 1;
@@ -39,7 +38,7 @@ const Background = (() => {
   let mode = 'title';    // title | menu | play
   let raf = 0, last = 0, acc = 0, sparkT = 0;
   const ball = { x: 0, y: 0, vx: 0, vy: 0, on: false, trail: [] };
-  const LOGO_BITS = logoBitmap('GITBREAKOUT');
+  const LOGO_BITS = logoBitmap('CONTRIBRICK');
 
   function init(cv) {
     canvas = cv;

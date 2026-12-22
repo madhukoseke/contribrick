@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Bundle GitBreakout into one self-contained HTML file.
+"""Bundle Contribrick into one self-contained HTML file.
 
 Inlines the pixel fonts (fonts/fonts.json, base64 WOFF), styles.css and every
 js/*.js file (concatenated in filename order inside one 'use strict' IIFE).
 
     python3 build_font.py fonts   # only needed when the font bitmaps change
-    python3 build.py              # -> GitBreakout.html
+    python3 build.py              # -> Contribrick.html
 """
 import json
 import pathlib
@@ -14,7 +14,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent
 
 
-def main(out_name="GitBreakout.html"):
+def main(out_name="Contribrick.html"):
     fonts = json.loads((ROOT / "fonts" / "fonts.json").read_text())
     font_css = "\n".join(
         "@font-face{font-family:'%s';src:url(data:font/woff;base64,%s) format('woff');"
