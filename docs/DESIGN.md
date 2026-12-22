@@ -88,6 +88,7 @@ ios/Config/     build settings. Your own team ID goes in a file Git ignores.
 - **The rules know nothing about the screen.** `GameCore` takes inputs and gives back state and events. The same seed and inputs always replay the same game, on any platform.
 - **The renderer is replaceable.** Each frame, it gets a `Frame` and draws it. It cannot change the game.
 - **Every device plays the same field,** 720 by 1200 units, so scores compare fairly.
+- **iPhone only, for now.** An update can add iPad, but Apple does not let a released app drop a device type. iPads can still run the iPhone app.
 - **No art or sound files.** Sprites, sounds and music are all made in code when the app starts.
 - **Your results stay on your phone.** Daily scores live in one file there, and nothing is sent anywhere.
 

@@ -15,7 +15,7 @@ struct FieldLayout: Equatable {
 
     init(size: CGSize, safeArea: EdgeInsets) {
         self.size = size
-        // iPads report no safe area at the top once the status bar is hidden.
+        // iPhones with a Home button report no safe area at the top once the status bar is hidden.
         let top = max(safeArea.top, 14) + Self.hudHeight
         let room = max(1, size.height - top - safeArea.bottom - Self.thumbZone)
         let width = max(1, size.width - safeArea.leading - safeArea.trailing)
