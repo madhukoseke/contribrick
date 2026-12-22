@@ -166,6 +166,8 @@ final class FieldScene: SKScene {
             shownGame = frame.gameNumber
             needsWall = true
             resetEffects(effects)
+            // A saved game opens on the pause screen, so its wall is already standing.
+            if !frame.isRunning { gameAge = 10 }
         }
         if needsWall {
             needsWall = false

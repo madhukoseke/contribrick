@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="What Contribrick stores, what it sends, and what it never collects.">
+<title>Privacy · Contribrick</title>
+<!-- The App Store listing links here. Update this page before any release that changes
+     what the app or website stores or sends, including turning on GOATCOUNTER_CODE. -->
+<style>
+:root { --bg: #070b14; --fg: #e6edf3; --muted: #9aa4af; --accent: #4deb9a; --line: rgba(240, 246, 252, 0.14); }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 42rem; margin: 0 auto; padding: 48px 24px 72px; }
+.wall { display: block; width: 116px; height: 36px; margin-bottom: 24px; }
+h1 { margin: 0; font-size: 2rem; line-height: 1.2; }
+h2 { margin: 40px 0 8px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 1.25rem; line-height: 1.3; }
+p { margin: 0 0 12px; }
+ul { margin: 0 0 12px; padding-left: 1.25em; }
+li { margin-bottom: 8px; }
+.date { margin: 8px 0 24px; color: var(--muted); }
+.short { font-size: 1.125rem; }
+a { color: var(--accent); text-underline-offset: 3px; overflow-wrap: anywhere; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <svg class="wall" viewBox="0 0 116 36" aria-hidden="true">
+    <g fill="#12463a"><rect width="16" height="16" rx="3"/><rect x="60" width="16" height="16" rx="3"/><rect x="40" y="20" width="16" height="16" rx="3"/></g>
+    <g fill="#11795a"><rect x="20" width="16" height="16" rx="3"/><rect y="20" width="16" height="16" rx="3"/><rect x="80" y="20" width="16" height="16" rx="3"/></g>
+    <g fill="#22b57c"><rect x="40" width="16" height="16" rx="3"/><rect x="100" width="16" height="16" rx="3"/><rect x="60" y="20" width="16" height="16" rx="3"/></g>
+    <g fill="#63f2a6"><rect x="80" width="16" height="16" rx="3"/><rect x="20" y="20" width="16" height="16" rx="3"/></g>
+    <rect x="100" y="20" width="16" height="16" rx="3" fill="#ffcf4a"/>
+  </svg>
+
+  <h1>Contribrick privacy policy</h1>
+  <p class="date">Last updated <time datetime="2026-12-21">December 21, 2026</time></p>
+
+  <p class="short">Contribrick has no accounts, no ads and no tracking. The iPhone and iPad app sends nothing about you anywhere. The web game looks up the GitHub username you type so it can build your bricks.</p>
+
+  <h2>The iPhone and iPad app</h2>
+  <p>The app has no online features. It makes every board on your device.</p>
+  <ul>
+    <li><strong>What it stores.</strong> Your scores, any game in progress, and whether you have played before. This stays on your device. If you back up your device, that backup can include it.</li>
+    <li><strong>Sharing.</strong> When you tap Share, you choose where your result goes. It contains the board number, your stars, points and time, and a small picture of the run made of emoji.</li>
+    <li><strong>Deleting it.</strong> Delete the app and its data goes with it.</li>
+  </ul>
+
+  <h2>What Apple may share with us</h2>
+  <p>Apple runs the App Store and TestFlight, and it can pass some information to app developers:</p>
+  <ul>
+    <li><strong>App Store.</strong> If you turned on sharing with app developers in your device settings, we can see crash reports and usage statistics from Apple.</li>
+    <li><strong>TestFlight.</strong> If you join the beta, Apple gives us crash reports, basic usage and device details, and any feedback or screenshots you send. If we invited you by email, we also see your name and email address.</li>
+  </ul>
+  <p>We use this only to run the beta and to fix and improve the game. <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a> covers how Apple handles it.</p>
+
+  <h2>The web game</h2>
+  <ul>
+    <li><strong>The username you type.</strong> Your browser sends it to a public service, <a href="https://github-contributions-api.jogruber.de">github-contributions-api.jogruber.de</a>, to get that person's public contribution graph. It also loads their profile picture from GitHub. We don't receive or keep the username.</li>
+    <li><strong>A GitHub token, if you add one.</strong> This is optional. It goes only to GitHub, and it is forgotten when you close or reload the page.</li>
+    <li><strong>What it stores.</strong> Your settings, progress and high scores, in your own browser. These include the usernames you played. Clear the site's data in your browser to delete them.</li>
+    <li><strong>Hosting.</strong> The site runs on GitHub Pages. Like any web host, GitHub sees your IP address when you visit. The contributions service sees it too when you load a graph.</li>
+  </ul>
+  <p>GitHub explains what it does with this in the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</p>
+
+  <h2>Children</h2>
+  <p>The app does not ask anyone for personal information, including children.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the new version will appear here with a new date. Past versions are in the <a href="https://github.com/madhukoseke/contribrick/commits/main/privacy.html">page history</a>.</p>
+
+  <h2>Questions</h2>
+  <p>Open an issue <a href="https://github.com/madhukoseke/contribrick/issues">on GitHub</a>. Issues are public, so please leave out anything private.</p>
+
+  <p><a href="./">Back to the game</a></p>
+</main>
+</body>
+</html>

@@ -13,7 +13,7 @@ public enum PowerUp: String, Sendable, CaseIterable {
 
 /// What the player can do. Positions are whole sixteenths of a unit, so a recorded input
 /// is exactly the input that was played.
-public enum Input: Sendable, Equatable, Codable {
+public enum Input: Sendable, Equatable {
     case move(sixteenths: Int32)
     case launch
     case pull

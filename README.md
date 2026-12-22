@@ -39,7 +39,7 @@ Deep links:
 
 ## iPhone app (in progress)
 
-A native version is being built in `ios/`, with its own twist: your rest days charge a "pull" that brings the ball back to you. Read [the design](docs/DESIGN.md) and [the resources](docs/RESOURCES.md) behind it.
+A native version is being built in `ios/`, with its own twist: your rest days charge a "pull" that brings the ball back to you. There is a new Daily Board every day, the same wall for everyone, with one scored try and a result to share. Read [the design](docs/DESIGN.md) and [the resources](docs/RESOURCES.md) behind it.
 
 Open `ios/Contribrick.xcodeproj` in Xcode 27.2 and run it on an iOS 26 or newer simulator. No Apple account is needed. To run it on your own iPhone, follow the note in `ios/Config/Base.xcconfig`.
 
