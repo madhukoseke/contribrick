@@ -35,6 +35,7 @@ jobs:
           cp Contribrick.html _site/index.html
           cp Contribrick.html _site/Contribrick.html
           cp assets/og.png _site/og.png
+          cp privacy.html _site/privacy.html
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
