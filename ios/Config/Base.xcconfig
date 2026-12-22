@@ -1,0 +1,10 @@
+// Shared by everyone. Simulator builds work as is, with no Apple account.
+//
+// To run on your own iPhone, create Local.xcconfig next to this file (Git ignores it):
+//   DEVELOPMENT_TEAM = YOURTEAMID
+//   PRODUCT_BUNDLE_IDENTIFIER = com.example.contribrick
+
+PRODUCT_BUNDLE_IDENTIFIER = io.github.madhukoseke.contribrick
+CODE_SIGN_STYLE = Automatic
+
+#include? "Local.xcconfig"

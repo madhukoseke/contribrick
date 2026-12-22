@@ -357,6 +357,14 @@ def build(family, dotted, out_path):
     return out_path
 
 
+def export_ttf(woff_path, ttf_path):
+    """iOS loads .ttf and .otf only, so unpack the same glyphs for the app."""
+    from fontTools.ttLib import TTFont
+    font = TTFont(woff_path)
+    font.flavor = None
+    font.save(ttf_path)
+
+
 if __name__ == "__main__":
     out_dir = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -369,3 +377,8 @@ if __name__ == "__main__":
     (out_dir / "fonts.json").write_text(json.dumps(data))
     print("glyphs:", len(G), "solid bytes:", Path(solid).stat().st_size,
           "dots bytes:", Path(dots).stat().st_size)
+    if len(sys.argv) > 2:  # python3 build_font.py fonts ios/App/Fonts
+        ttf_dir = Path(sys.argv[2])
+        ttf_dir.mkdir(parents=True, exist_ok=True)
+        export_ttf(solid, ttf_dir / "Contrib.ttf")
+        export_ttf(dots, ttf_dir / "ContribDots.ttf")

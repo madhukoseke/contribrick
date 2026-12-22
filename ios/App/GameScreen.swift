@@ -1,0 +1,275 @@
+import GameCore
+import SwiftUI
+
+struct GameScreen: View {
+    @State private var session = GameSession()
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        GeometryReader { proxy in
+            let safeArea = proxy.safeAreaInsets
+            let layout = FieldLayout(
+                size: CGSize(
+                    width: proxy.size.width + safeArea.leading + safeArea.trailing,
+                    height: proxy.size.height + safeArea.top + safeArea.bottom
+                ),
+                safeArea: safeArea
+            )
+            ZStack(alignment: .topLeading) {
+                FieldView(session: session, layout: layout)
+                HUD(session: session)
+                    .frame(width: layout.field.width, height: FieldLayout.hudHeight)
+                    .offset(x: layout.field.minX, y: layout.field.minY - FieldLayout.hudHeight)
+                Hint(session: session)
+                    .frame(width: layout.field.width)
+                    .offset(x: layout.field.minX, y: layout.field.minY + layout.field.height * 0.7)
+                    .allowsHitTesting(false)
+                if session.stage == .paused {
+                    PausedOverlay(session: session).transition(.opacity.animation(.easeOut(duration: 0.15)))
+                }
+                if session.stage == .finished, let result = session.result {
+                    ResultOverlay(session: session, result: result)
+                        .transition(.opacity.animation(.easeOut(duration: 0.25)))
+                }
+            }
+            .ignoresSafeArea()
+        }
+        .background(Color(Palette.glass))
+        .statusBarHidden()
+        .persistentSystemOverlays(.hidden)
+        .defersSystemGestures(on: .bottom)
+        .preferredColorScheme(.dark)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { session.becameActive() } else { session.becameInactive() }
+        }
+        .onChange(of: session.stage) { _, stage in
+            switch stage {
+            case .playing: break
+            case .paused: AccessibilityNotification.Announcement("Paused").post()
+            case .finished: AccessibilityNotification.ScreenChanged().post()
+            }
+        }
+        .onChange(of: session.lives) { old, new in
+            if new < old, new > 0 { AccessibilityNotification.Announcement("Ball lost. \(new) left").post() }
+        }
+    }
+}
+
+// MARK: - Score bar
+
+private struct HUD: View {
+    let session: GameSession
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(session.score, format: .number)
+                        .font(.pixelDots(24))
+                        .foregroundStyle(Color(Theme.phosphor.accent.lighter(0.4)))
+                    Text(session.multiplier > 1 ? "×\(session.multiplier) combo" : "Score")
+                        .font(.pixel(16))
+                        .foregroundStyle(Color(session.multiplier > 1 ? Palette.gold : Palette.muted))
+                }
+                .accessibilityElement(children: .combine)
+                Spacer()
+                HStack(spacing: 5) {
+                    ForEach(0..<min(session.lives, Rules.maxLives), id: \.self) { _ in
+                        Circle().fill(Color(Palette.rose)).frame(width: 9, height: 9)
+                    }
+                }
+                .accessibilityElement()
+                .accessibilityLabel(session.lives == 1 ? "Last ball" : "\(session.lives) balls left")
+                Button { session.pause() } label: {
+                    HStack(spacing: 4) {
+                        ForEach(0..<2, id: \.self) { _ in
+                            RoundedRectangle(cornerRadius: 1.5).frame(width: 5, height: 16)
+                        }
+                    }
+                    .foregroundStyle(Color(Palette.text))
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+                }
+                .accessibilityLabel("Pause")
+            }
+            .overlay { PullMeter(pulls: session.pulls) }
+            GeometryReader { bar in
+                Capsule().fill(.white.opacity(0.07))
+                Capsule().fill(Color(Theme.phosphor.accent)).frame(width: bar.size.width * session.progress)
+            }
+            .frame(height: 3)
+            .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 14)
+    }
+}
+
+/// Up to three pulls. Rest days fill it.
+private struct PullMeter: View {
+    let pulls: Double
+
+    var body: some View {
+        VStack(spacing: 5) {
+            HStack(spacing: 4) {
+                ForEach(0..<Int(Rules.maxPulls), id: \.self) { index in
+                    let fill = min(max(pulls - Double(index), 0), 1)
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(.white.opacity(0.09))
+                        .overlay(alignment: .leading) {
+                            RoundedRectangle(cornerRadius: 3)
+                                .fill(Color(Palette.pull).opacity(fill >= 1 ? 1 : 0.45))
+                                .frame(width: 22 * fill)
+                        }
+                        .frame(width: 22, height: 9)
+                }
+            }
+            Text("Pull").font(.pixel(16)).foregroundStyle(Color(pulls >= 1 ? Palette.pull : Palette.muted))
+        }
+        .accessibilityElement()
+        .accessibilityLabel(Int(pulls) == 1 ? "1 pull ready" : "\(Int(pulls)) pulls ready")
+    }
+}
+
+private struct Hint: View {
+    let session: GameSession
+
+    var body: some View {
+        Group {
+            if session.stage == .playing, session.isWaitingToLaunch {
+                Text("Slide to aim\nLift to launch")
+            } else if session.stage == .playing, session.showsPullHint {
+                Text("Flick down\nto pull the ball back")
+            }
+        }
+        .font(.pixel(24))
+        .lineSpacing(6)
+        .multilineTextAlignment(.center)
+        .foregroundStyle(Color(Palette.text))
+        .shadow(color: .black, radius: 6)
+    }
+}
+
+// MARK: - Overlays
+
+private struct PausedOverlay: View {
+    let session: GameSession
+
+    var body: some View {
+        // Touches fall through to the field, so resuming and steering are one motion.
+        Color.black.opacity(0.55)
+            .allowsHitTesting(false)
+            .overlay {
+                VStack(spacing: 28) {
+                    Text("Paused").font(.pixelDots(48)).foregroundStyle(Color(Theme.phosphor.accent))
+                    // Kept away from the bottom, where a thumb lands to resume.
+                    Button("Start over") { session.restart() }
+                        .buttonStyle(ArcadeButton(isPrimary: false))
+                }
+            }
+            .overlay(alignment: .bottom) {
+                Text("Touch and hold here\nto keep playing")
+                    .font(.pixel(24)).lineSpacing(6)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(Color(Palette.text))
+                    .padding(.bottom, 64)
+                    .allowsHitTesting(false)
+            }
+    }
+}
+
+private struct ResultOverlay: View {
+    let session: GameSession
+    let result: Game.Result
+
+    var body: some View {
+        let won = result.stars > 0
+        VStack(spacing: 18) {
+            Text(won ? "Merged!" : "Game over")
+                .font(.pixelDots(48))
+                .foregroundStyle(Color(won ? Theme.phosphor.accent : Palette.rose))
+            if won {
+                StarRow(stars: result.stars) { session.starAppeared($0) }
+            }
+            if !won {
+                Text("\(session.bricksLeft) \(session.bricksLeft == 1 ? "brick" : "bricks") to go")
+                    .font(.pixel(32))
+                    .foregroundStyle(Color(Palette.text))
+            }
+            VStack(spacing: 10) {
+                if won { row("Bricks", result.score) }
+                if result.clearBonus > 0 { row("Cleared", result.clearBonus) }
+                if result.perfectBonus > 0 { row("Flawless", result.perfectBonus) }
+                if result.comboBonus > 0 { row("Best combo", result.comboBonus) }
+                if won { Rectangle().fill(.white.opacity(0.15)).frame(height: 1) }
+                row(won ? "Total" : "Score", result.total, isTotal: true)
+            }
+            .frame(maxWidth: 300)
+            Text(session.isNewBest ? "New best!" : "Best \(session.best.formatted())")
+                .font(.pixel(24))
+                .foregroundStyle(Color(session.isNewBest ? Palette.gold : Palette.muted))
+            Button("One more go") { session.restart() }
+                .buttonStyle(ArcadeButton(isPrimary: true))
+                .padding(.top, 8)
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.black.opacity(0.72))
+        .accessibilityAddTraits(.isModal)
+    }
+
+    private func row(_ title: String, _ points: Int, isTotal: Bool = false) -> some View {
+        HStack {
+            Text(title).foregroundStyle(Color(isTotal ? Palette.text : Palette.muted))
+            Spacer()
+            Text(points, format: .number).foregroundStyle(Color(Palette.text))
+        }
+        .font(.pixel(24))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The stars land one at a time.
+private struct StarRow: View {
+    let stars: Int
+    let onAppear: (Int) -> Void
+    @State private var shown = 0
+
+    var body: some View {
+        HStack(spacing: 14) {
+            ForEach(1...3, id: \.self) { star in
+                Text("★").font(.pixel(48))
+                    .foregroundStyle(Color(star <= shown ? Palette.gold : .hex(0x2a3342)))
+                    .scaleEffect(star <= shown ? 1 : 0.8)
+            }
+        }
+        .animation(.spring(duration: 0.25, bounce: 0.6), value: shown)
+        .accessibilityElement()
+        .accessibilityLabel("\(stars) of 3 stars")
+        .task {
+            for star in 0..<stars {
+                guard (try? await Task.sleep(for: .milliseconds(star == 0 ? 350 : 260))) != nil else { return }
+                shown = star + 1
+                onAppear(shown)
+            }
+        }
+    }
+}
+
+struct ArcadeButton: ButtonStyle {
+    let isPrimary: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        let face = isPrimary ? Color(UIColor.hex(0x14805a)) : Color(UIColor.hex(0x1d2632))
+        let edge = isPrimary ? Color(UIColor.hex(0x0a4632)) : Color(UIColor.hex(0x0d131b))
+        configuration.label
+            .font(.pixel(isPrimary ? 32 : 24))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 28)
+            .padding(.vertical, isPrimary ? 18 : 14)
+            .background(face, in: .rect(cornerRadius: 10))
+            .offset(y: configuration.isPressed ? 4 : 0)
+            .background(edge, in: .rect(cornerRadius: 10).offset(y: 5))
+    }
+}
+
+#Preview { GameScreen() }
