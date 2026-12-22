@@ -29,16 +29,25 @@ final class GameSession {
     private(set) var bricksLeft = 0
     private(set) var isWaitingToLaunch = true
     private(set) var showsPullHint = false
+    private(set) var hasLaunched = false
     private(set) var result: Game.Result?
     private(set) var isNewBest = false
-    private(set) var best = UserDefaults.standard.integer(forKey: "bestScore")
+    private(set) var best = 0
+    /// Set once the day's scored try is over.
+    private(set) var dailyScore: DailyScore?
 
-    let board: Board
+    let challenge: Challenge
+    var isScored: Bool { challenge.isScored }
+    var title: String? {
+        guard case .daily(let day, _) = challenge else { return nil }
+        return "Daily #\(day)\n\(run.game.board.name)"
+    }
 
     @ObservationIgnored private var run: GameRun
     @ObservationIgnored private var gameNumber = 0
     @ObservationIgnored private let sound: SoundPlayer
     @ObservationIgnored private let haptics: Haptics
+    @ObservationIgnored private let daily: DailyStore
 
     @ObservationIgnored private var lastTime: TimeInterval?
     @ObservationIgnored private var backlog = 0.0
@@ -63,13 +72,21 @@ final class GameSession {
     private static let liftSlowdownAfter = 0.12
     private static let liftPauseAfter = 0.6
 
-    init(board: Board = .firstWall, sound: SoundPlayer = SoundPlayer(), haptics: Haptics = Haptics()) {
-        self.board = board
+    init(challenge: Challenge, daily: DailyStore, sound: SoundPlayer, haptics: Haptics) {
+        self.challenge = challenge
+        self.daily = daily
         self.sound = sound
         self.haptics = haptics
-        run = GameRun(board: board, seed: .random(in: .min ... .max))
-        sound.start()
-        haptics.start()
+        let saved = Self.savedTry(challenge, daily.log)
+        run = saved ?? challenge.newRun()
+        if let saved {
+            // Carry on from the pause screen, so the ball waits for a thumb.
+            paddleGoal = saved.game.paddle.x
+            hasLaunched = true
+            stage = .paused
+            sound.setMusicQuiet(true)
+        }
+        publish()
         #if DEBUG
         if UserDefaults.standard.object(forKey: "demo") != nil { startDemo() }
         #endif
@@ -99,7 +116,9 @@ final class GameSession {
     #endif
 
     func restart() {
-        run = GameRun(board: board, seed: .random(in: .min ... .max))
+        // A scored try happens once.
+        guard !isScored else { return }
+        run = challenge.newRun()
         gameNumber += 1
         paddleGoal = Rules.width / 2
         backlog = 0
@@ -107,6 +126,7 @@ final class GameSession {
         rate = 1
         pausesOnLift = false
         result = nil
+        hasLaunched = false
         stage = .playing
         sound.setMusicQuiet(false)
         publish()
@@ -152,17 +172,21 @@ final class GameSession {
         stage = .paused
         isHolding = false
         sound.setMusicQuiet(true)
-    }
-
-    func becameInactive() {
-        pause()
-        haptics.stop()
+        saveTry()
     }
 
     func becameActive() {
-        sound.start()
-        haptics.start()
         lastTime = nil
+    }
+
+    private static func savedTry(_ challenge: Challenge, _ log: DailyLog) -> GameRun? {
+        guard case .daily(let day, true) = challenge,
+              case .unfinished(let replay) = log.status(of: day, today: day) else { return nil }
+        return GameRun(resuming: replay)
+    }
+
+    private func saveTry() {
+        if case .daily(let day, true) = challenge { daily.save(run.replay, day: day) }
     }
 
     // MARK: Time
@@ -238,11 +262,21 @@ final class GameSession {
     private func finish(_ game: Game) {
         let result = game.result
         self.result = result
-        isNewBest = result.total > best
-        if isNewBest {
-            best = result.total
-            UserDefaults.standard.set(best, forKey: "bestScore")
+        let previousBest: Int
+        switch challenge {
+        case .firstWall:
+            previousBest = UserDefaults.standard.integer(forKey: "bestScore")
+            if result.total > previousBest { UserDefaults.standard.set(result.total, forKey: "bestScore") }
+        case .daily(let day, let isScored):
+            previousBest = daily.log.best(on: day)
+            if isScored {
+                dailyScore = daily.finish(run.replay, day: day)
+            } else {
+                daily.practiced(day: day, points: result.total)
+            }
         }
+        best = max(previousBest, result.total)
+        isNewBest = result.total > previousBest
         stage = .finished
         sound.setMusicQuiet(true)
     }
@@ -258,6 +292,9 @@ final class GameSession {
         let bricks = run.game.bricks
         switch event {
         case .launched:
+            // From here on the scored try is used, even if the app is closed.
+            if !hasLaunched { saveTry() }
+            hasLaunched = true
             sound.play(.launch)
             haptics.play(.tap)
         case .paddleHit(_, let offset):
@@ -301,6 +338,8 @@ final class GameSession {
         case .ballLost:
             break
         case .lifeLost:
+            // A crash must not hand back lost balls. The ball is out of play, so there is time.
+            saveTry()
             sound.play(.lose)
             haptics.play(.lose)
         case .squashStarted:

@@ -7,7 +7,7 @@ struct ContribrickApp: App {
             if ProcessInfo.processInfo.arguments.contains("-speedtest") {
                 SpeedTestScreen()
             } else {
-                GameScreen()
+                RootView(app: .shared)
             }
         }
     }

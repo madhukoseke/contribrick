@@ -2,8 +2,8 @@ import GameCore
 import SwiftUI
 
 struct GameScreen: View {
-    @State private var session = GameSession()
-    @Environment(\.scenePhase) private var scenePhase
+    let session: GameSession
+    let app: AppModel
 
     var body: some View {
         GeometryReader { proxy in
@@ -21,14 +21,15 @@ struct GameScreen: View {
                     .frame(width: layout.field.width, height: FieldLayout.hudHeight)
                     .offset(x: layout.field.minX, y: layout.field.minY - FieldLayout.hudHeight)
                 Hint(session: session)
-                    .frame(width: layout.field.width)
-                    .offset(x: layout.field.minX, y: layout.field.minY + layout.field.height * 0.7)
+                    // Grows upward, so a title never pushes the hint onto the paddle.
+                    .frame(width: layout.field.width, height: 160, alignment: .bottom)
+                    .offset(x: layout.field.minX, y: layout.field.minY + layout.field.height * 0.78 - 160)
                     .allowsHitTesting(false)
                 if session.stage == .paused {
-                    PausedOverlay(session: session).transition(.opacity.animation(.easeOut(duration: 0.15)))
+                    PausedOverlay(session: session, app: app).transition(.opacity.animation(.easeOut(duration: 0.15)))
                 }
                 if session.stage == .finished, let result = session.result {
-                    ResultOverlay(session: session, result: result)
+                    ResultOverlay(session: session, app: app, result: result)
                         .transition(.opacity.animation(.easeOut(duration: 0.25)))
                 }
             }
@@ -38,10 +39,6 @@ struct GameScreen: View {
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .defersSystemGestures(on: .bottom)
-        .preferredColorScheme(.dark)
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { session.becameActive() } else { session.becameInactive() }
-        }
         .onChange(of: session.stage) { _, stage in
             switch stage {
             case .playing: break
@@ -136,7 +133,12 @@ private struct Hint: View {
     var body: some View {
         Group {
             if session.stage == .playing, session.isWaitingToLaunch {
-                Text("Slide to aim\nLift to launch")
+                VStack(spacing: 22) {
+                    if !session.hasLaunched, let title = session.title {
+                        Text(title).foregroundStyle(Color(Theme.phosphor.accent))
+                    }
+                    Text("Slide to aim\nLift to launch")
+                }
             } else if session.stage == .playing, session.showsPullHint {
                 Text("Flick down\nto pull the ball back")
             }
@@ -153,6 +155,7 @@ private struct Hint: View {
 
 private struct PausedOverlay: View {
     let session: GameSession
+    let app: AppModel
 
     var body: some View {
         // Touches fall through to the field, so resuming and steering are one motion.
@@ -162,8 +165,16 @@ private struct PausedOverlay: View {
                 VStack(spacing: 28) {
                     Text("Paused").font(.pixelDots(48)).foregroundStyle(Color(Theme.phosphor.accent))
                     // Kept away from the bottom, where a thumb lands to resume.
-                    Button("Start over") { session.restart() }
-                        .buttonStyle(ArcadeButton(isPrimary: false))
+                    VStack(spacing: 18) {
+                        if !session.isScored {
+                            Button("Start over") { session.restart() }
+                        }
+                        Button("Home") { app.goHome() }
+                    }
+                    .buttonStyle(ArcadeButton(isPrimary: false))
+                    if session.isScored {
+                        Text(session.hasLaunched ? "Your try is saved" : "Your try has not started").font(.pixel(16)).foregroundStyle(Color(Palette.muted))
+                    }
                 }
             }
             .overlay(alignment: .bottom) {
@@ -179,14 +190,36 @@ private struct PausedOverlay: View {
 
 private struct ResultOverlay: View {
     let session: GameSession
+    let app: AppModel
     let result: Game.Result
 
     var body: some View {
-        let won = result.stars > 0
         VStack(spacing: 18) {
-            Text(won ? "Merged!" : "Game over")
+            Text(result.stars > 0 ? "Merged!" : "Game over")
                 .font(.pixelDots(48))
-                .foregroundStyle(Color(won ? Theme.phosphor.accent : Palette.rose))
+                .foregroundStyle(Color(result.stars > 0 ? Theme.phosphor.accent : Palette.rose))
+            if case .daily(let day, _) = session.challenge, let score = session.dailyScore {
+                Text("Daily #\(day)").font(.pixel(24)).foregroundStyle(Color(Palette.muted))
+                DailyScoreView(score: score) { session.starAppeared($0) }
+                DailyActions(app: app, day: day, score: score).padding(.top, 8)
+            } else {
+                points
+                Button("One more go") { session.restart() }
+                    .buttonStyle(ArcadeButton(isPrimary: true))
+                    .padding(.top, 8)
+            }
+            Button("Home") { app.goHome() }
+                .buttonStyle(ArcadeButton(isPrimary: false))
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.black.opacity(0.72))
+        .accessibilityAddTraits(.isModal)
+    }
+
+    @ViewBuilder private var points: some View {
+        let won = result.stars > 0
+        Group {
             if won {
                 StarRow(stars: result.stars) { session.starAppeared($0) }
             }
@@ -207,14 +240,7 @@ private struct ResultOverlay: View {
             Text(session.isNewBest ? "New best!" : "Best \(session.best.formatted())")
                 .font(.pixel(24))
                 .foregroundStyle(Color(session.isNewBest ? Palette.gold : Palette.muted))
-            Button("One more go") { session.restart() }
-                .buttonStyle(ArcadeButton(isPrimary: true))
-                .padding(.top, 8)
         }
-        .padding(24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.black.opacity(0.72))
-        .accessibilityAddTraits(.isModal)
     }
 
     private func row(_ title: String, _ points: Int, isTotal: Bool = false) -> some View {
@@ -229,7 +255,7 @@ private struct ResultOverlay: View {
 }
 
 /// The stars land one at a time.
-private struct StarRow: View {
+struct StarRow: View {
     let stars: Int
     let onAppear: (Int) -> Void
     @State private var shown = 0
@@ -263,6 +289,7 @@ struct ArcadeButton: ButtonStyle {
         let edge = isPrimary ? Color(UIColor.hex(0x0a4632)) : Color(UIColor.hex(0x0d131b))
         configuration.label
             .font(.pixel(isPrimary ? 32 : 24))
+            .lineLimit(1)
             .foregroundStyle(.white)
             .padding(.horizontal, 28)
             .padding(.vertical, isPrimary ? 18 : 14)
@@ -272,4 +299,3 @@ struct ArcadeButton: ButtonStyle {
     }
 }
 
-#Preview { GameScreen() }
