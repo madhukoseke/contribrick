@@ -1,11 +1,11 @@
-/* Node smoke test: runs the built GitBreakout.html bundle against a tiny mocked DOM/canvas.
-   Usage: node tests/smoke.js [GitBreakout.html] */
+/* Node smoke test: runs the built Contribrick.html bundle against a tiny mocked DOM/canvas.
+   Usage: node tests/smoke.js [Contribrick.html] */
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const htmlPath = process.argv[2] || path.join(__dirname, '..', 'GitBreakout.html');
+const htmlPath = process.argv[2] || path.join(__dirname, '..', 'Contribrick.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
 const js = html.slice(html.indexOf('<script>\n') + 9, html.lastIndexOf('</script>'));
 
@@ -136,7 +136,7 @@ const window = {
   matchMedia: () => ({ matches: false }),
   addEventListener(t, fn) { (winListeners[t] = winListeners[t] || []).push(fn); },
   removeEventListener(t, fn) { winListeners[t] = (winListeners[t] || []).filter((f) => f !== fn); },
-  localStorage: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } },
+  localStorage: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; }, key: (i) => Object.keys(mem)[i] ?? null, get length() { return Object.keys(mem).length; } },
 };
 function fireWin(type, ev) { for (const fn of (winListeners[type] || []).slice()) fn(Object.assign({ type, target: body, preventDefault() {} }, ev)); }
 
@@ -171,10 +171,17 @@ const overlayOpen = () => { const o = app.querySelector('.overlay'); return !!o 
   console.log('boot');
   // deterministic randomness so the run is reproducible
   vm.runInContext('(() => { let a = 12345; Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })()', sandbox);
-  vm.runInContext(js, sandbox, { filename: 'GitBreakout.bundle.js' });
+  // saves from before the rename: one to carry over, one that must not replace newer data
+  mem['gitbreakout:progress:old-player'] = JSON.stringify({ cleared: { '2024-Q1': { stars: 3, score: 9000 } }, hi: 9000 });
+  mem['gitbreakout:settings'] = JSON.stringify({ theme: 'amber' });
+  mem['contribrick:settings'] = JSON.stringify({ theme: 'winter' });
+  vm.runInContext(js, sandbox, { filename: 'Contribrick.bundle.js' });
   await sleep(20);
-  const GB = window.GitBreakout;
-  check(!!GB, 'debug hooks on window.GitBreakout');
+  const GB = window.Contribrick;
+  check(!!GB, 'debug hooks on window.Contribrick');
+  check(JSON.parse(mem['contribrick:progress:old-player'] || '{}').hi === 9000, 'old progress is carried over');
+  check(!!mem['gitbreakout:progress:old-player'], 'old saves are left in place');
+  check(JSON.parse(mem['contribrick:settings']).theme === 'winter', 'newer settings are not overwritten');
   check(/Build more\. Play more\./.test(text()), 'title screen shows tagline');
   check(/github\.com\//.test(text()), 'title screen has username field');
   run(1);
@@ -221,7 +228,7 @@ const overlayOpen = () => { const o = app.querySelector('.overlay'); return !!o 
   check(GB.app.model && GB.app.model.source === 'demo', 'demo graph loads from the error screen');
 
   console.log('gameplay: demo level with AI paddle');
-  const L = await GB.startDemo('octocat');
+  const L = await GB.startDemo('rubber-duck');
   check(/Power-ups/.test(text()), 'game screen with side panels');
   GB.ai(true);
   run(2);
@@ -295,7 +302,7 @@ const overlayOpen = () => { const o = app.querySelector('.overlay'); return !!o 
   await sleep(20);
   check(/GAME OVER/.test(text()), 'game over overlay shown');
   check(!!findButton(/Try again/), 'game over offers Try again');
-  const scores = JSON.parse(window.localStorage.getItem('gitbreakout:scores') || '[]');
+  const scores = JSON.parse(window.localStorage.getItem('contribrick:scores') || '[]');
   check(scores.length >= 1 && scores[0].score > 0, `high score recorded (${scores[0] && scores[0].score})`);
 
   console.log('pause');

@@ -4,6 +4,7 @@
 
 const CONTRIB_API = 'https://github-contributions-api.jogruber.de/v4/';
 const GITHUB_GQL = 'https://api.github.com/graphql';
+const DEMO_LOGIN = 'rubber-duck';
 const USERNAME_RE = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
 
 class GraphError extends Error {
@@ -87,7 +88,7 @@ async function fetchGraphQLGraph(login, token) {
 
 /* Offline demo: a believable, deterministic graph seeded by the username. */
 function demoGraph(login) {
-  const seed = hashStr((login || 'octocat').toLowerCase()) || 7;
+  const seed = hashStr((login || DEMO_LOGIN).toLowerCase()) || 7;
   const rng = mulberry32(seed);
   const end = utcFromISO(localTodayISO());
   const startYear = new Date(end).getUTCFullYear() - 2;
@@ -118,7 +119,7 @@ function demoGraph(login) {
     }
     days.push({ date: isoFromUTC(t), count, level: -1 });
   }
-  return { login: login || 'octocat', days, source: 'demo' };
+  return { login: login || DEMO_LOGIN, days, source: 'demo' };
 }
 
 /* GitHub-style quartile levels per calendar year (used when a source lacks levels). */
@@ -292,7 +293,7 @@ function buildModel(raw) {
     avatar: raw.source === 'demo' ? null : raw.avatar || `https://github.com/${encodeURIComponent(login)}.png?size=160`,
     years, levels,
     stats: { total, lastYear, activeDays, longest, best, firstYear: years.length ? years[years.length - 1].year : null },
-    progressKey: 'gitbreakout:progress:' + (raw.source === 'demo' ? 'demo:' : '') + login.toLowerCase(),
+    progressKey: 'contribrick:progress:' + (raw.source === 'demo' ? 'demo:' : '') + login.toLowerCase(),
   };
 }
 

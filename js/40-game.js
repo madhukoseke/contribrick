@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Game — Breakout engine + renderer (fixed timestep, logical 720x960)
+   Game — brick-breaker engine + renderer (fixed timestep, logical 720x960)
    ========================================================================== */
 
 const HUD_H = 64;

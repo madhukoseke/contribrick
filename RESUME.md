@@ -1,8 +1,9 @@
-# GitBreakout — handoff / resume notes
+# Contribrick — handoff / resume notes
 
-Retro arcade Breakout built from a GitHub contribution graph.
+Retro arcade brick breaker built from a GitHub contribution graph.
+Formerly GitBreakout; renamed on 2026-12-21 because of the Git and Breakout trademarks.
 Tagline: "Build more. Play more."
-Deliverable: a single self-contained `GitBreakout.html` (inline CSS/JS/fonts, no build deps at runtime).
+Deliverable: a single self-contained `Contribrick.html` (inline CSS/JS/fonts, no build deps at runtime).
 
 ## Requirements (from the brief)
 - GitHub integration: enter any username, fetch the contribution graph
@@ -57,7 +58,7 @@ DONE (2026-12-08 session)
   circle-vs-rect on grid neighbours, min 18° angle, paddle angle up to 62°, fireball pierce, speed curve,
   drop chances + pity drop, all four power-ups, combo/mult scoring, intro pop-in, particles, rings,
   shake, slow-mo last brick, HUD, stars + bonuses). AI paddle aims at a random live brick.
-- `js/50-background.js` — `Background` ambient grid (sprite-cached cells), 53x7 GITBREAKOUT logo
+- `js/50-background.js` — `Background` ambient grid (sprite-cached cells), 53x7 CONTRIBRICK logo
   snapped to the grid over `.logo-slot`, attract ball that bounces off letters and knocks out cells.
   Modes title / menu (30fps) / play (8fps). Reduced motion = no ball, 4fps.
 - `js/60-ui.js` — `UI` screens: title, loading (+ error states), level select (profile, year graph
@@ -65,8 +66,8 @@ DONE (2026-12-08 session)
   (cabinet + side panels when wide), overlays (pause, clear tally, year complete, game over).
   Input: mouse absolute, ←/→ A/D, Space/click launch, P/Esc pause, M mute, touch relative drag,
   auto-pause on blur. `?user=NAME` (and `&demo`) deep link. Local high scores (top 8).
-  Debug: `window.GitBreakout` { startDemo, forceClear, spawnPowerup, givePowerup, loseBall, ai, state, app }.
-- `styles.css`, `index.template.html`, `build.py` → `GitBreakout.html` (~150 KB, self-contained).
+  Debug: `window.Contribrick` { startDemo, forceClear, spawnPowerup, givePowerup, loseBall, ai, state, app }.
+- `styles.css`, `index.template.html`, `build.py` → `Contribrick.html` (~150 KB, self-contained).
 - `tests/smoke.js` — Node smoke test with a mocked DOM/canvas and seeded Math.random (fetch success,
   404 + network errors, demo fallback, AI play, power-ups, life loss, clear → next level, game over,
   pause, full AI clear). `.claude/launch.json` serves the folder on :8791 for browser checks.
@@ -75,25 +76,25 @@ DONE (2026-12-13 session)
 - README rewritten to match the code (per-year quarter + boss levels, real scoring formula,
   controls, deep links, debug API incl. `speed()`); MIT `LICENSE` added. (PR #1)
 - `.github/workflows/ci.yml` — on push to main + every PR: `python3 build.py` then
-  `node tests/smoke.js`; uploads `GitBreakout.html` as a run artifact.
+  `node tests/smoke.js`; uploads `Contribrick.html` as a run artifact.
 - `.github/workflows/pages.yml` — on push to main (or manual "Run workflow"): build + smoke test,
-  then publish `_site/` to GitHub Pages (`index.html` and `GitBreakout.html` are both the bundle,
+  then publish `_site/` to GitHub Pages (`index.html` and `Contribrick.html` are both the bundle,
   plus `.nojekyll`). A failing smoke test blocks the deploy. (PR #2)
 - Pages enabled with build type "GitHub Actions"; repo homepage set to the live URL.
 - Verified live on 2026-12-13: `?user=octocat` fetched the real public graph over HTTPS,
   a level started and played with the AI paddle.
 
 ## Deploy
-Live: https://madhukoseke.github.io/gitbreakout/  (deep link: `?user=NAME`, add `&demo` for offline graph)
+Live: https://madhukoseke.github.io/contribrick/  (deep link: `?user=NAME`, add `&demo` for offline graph)
 - Deploys automatically: merge to `main` → "Deploy to GitHub Pages" workflow → live in ~1 min.
-- `GitBreakout.html` stays git-ignored; CI builds it, so never commit the bundle.
+- `Contribrick.html` stays git-ignored; CI builds it, so never commit the bundle.
 - Manual redeploy: `gh workflow run pages.yml`; check runs with `gh run list --workflow pages.yml`.
 - Pages settings: repo Settings → Pages → Source "GitHub Actions" (no gh-pages branch).
 
 ## How to run
-    python3 build.py                 # bundle → GitBreakout.html
+    python3 build.py                 # bundle → Contribrick.html
     node tests/smoke.js              # smoke test (expects "all smoke checks passed")
-    python3 -m http.server 8791      # then open http://127.0.0.1:8791/GitBreakout.html
+    python3 -m http.server 8791      # then open http://127.0.0.1:8791/Contribrick.html
 
 ## Possible follow-ups
 - Real-device touch playtest (only emulated mobile viewport was checked).

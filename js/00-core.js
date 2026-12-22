@@ -1,5 +1,5 @@
 /* ==========================================================================
-   GitBreakout — core: constants, math, color, storage, settings, themes
+   Contribrick — core: constants, math, color, storage, settings, themes
    ========================================================================== */
 
 const W = 720;               // logical game width
@@ -143,6 +143,18 @@ const store = (() => {
     window.localStorage.removeItem(k);
     ok = true;
   } catch (e) { ok = false; }
+  // Saves from before the rename used a gitbreakout: prefix. Copy them over once; never overwrite newer data.
+  if (ok) {
+    try {
+      const ls = window.localStorage, old = 'gitbreakout:', keys = [];
+      for (let i = 0; i < ls.length; i++) keys.push(ls.key(i));
+      for (const k of keys) {
+        if (!k || !k.startsWith(old)) continue;
+        const to = 'contribrick:' + k.slice(old.length);
+        if (ls.getItem(to) === null) ls.setItem(to, ls.getItem(k));
+      }
+    } catch (e) { /* storage full or blocked: start fresh rather than fail to boot */ }
+  }
   return {
     get(key, def) {
       try {
@@ -160,15 +172,15 @@ const store = (() => {
 
 const settings = Object.assign(
   { sound: true, music: true, crt: true, shake: true, theme: 'classic' },
-  store.get('gitbreakout:settings', {})
+  store.get('contribrick:settings', {})
 );
-function saveSettings() { store.set('gitbreakout:settings', settings); }
+function saveSettings() { store.set('contribrick:settings', settings); }
 
-/* ---------- themes: GitHub's contribution ramps + arcade variants ---------- */
+/* ---------- themes: five-step ramps, quiet day to busiest day ---------- */
 const THEMES = {
-  classic: { name: 'Classic green', cells: ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353'], accent: '#39d353', btn: '#238636', btnEdge: '#0f5323' },
-  halloween: { name: 'Halloween', cells: ['#161b22', '#631c03', '#bd561d', '#fa7a18', '#fddf68'], accent: '#fa7a18', btn: '#b5480f', btnEdge: '#5e2306' },
-  winter: { name: 'Winter', cells: ['#161b22', '#0a3069', '#0969da', '#54aeff', '#b6e3ff'], accent: '#54aeff', btn: '#1f6feb', btnEdge: '#0b3b8c' },
+  classic: { name: 'Phosphor', cells: ['#131b21', '#12463a', '#11795a', '#22b57c', '#63f2a6'], accent: '#4deb9a', btn: '#14805a', btnEdge: '#0a4632' },
+  halloween: { name: 'Halloween', cells: ['#1b1720', '#5a2410', '#b04a1c', '#f5822a', '#ffd76a'], accent: '#ff8a2b', btn: '#b5480f', btnEdge: '#5e2306' },
+  winter: { name: 'Winter', cells: ['#141b26', '#16386b', '#2268c4', '#5cb4f7', '#c4ebff'], accent: '#66bcfa', btn: '#2468c9', btnEdge: '#0b3b8c' },
   neon: { name: 'Neon', cells: ['#1a1524', '#3b1a6b', '#7a2cc0', '#c642d8', '#ff7ae0'], accent: '#ff7ae0', btn: '#9b32c4', btnEdge: '#4d1566' },
   amber: { name: 'Amber CRT', cells: ['#1b1609', '#4a3000', '#8a5a00', '#d08a00', '#ffc34d'], accent: '#ffb000', btn: '#a96c00', btnEdge: '#4f3200' },
 };

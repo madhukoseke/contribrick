@@ -1,5 +1,5 @@
 /* ==========================================================================
-   GitBreakout — styles. Type scale in multiples of 8px (pixel fonts stay crisp).
+   Contribrick — styles. Type scale in multiples of 8px (pixel fonts stay crisp).
    ========================================================================== */
 :root {
   --bg: #070b14;
@@ -10,10 +10,10 @@
   --muted: #8b949e;
   --gold: #ffcf4a;
   --rose: #ff5c8a;
-  --accent: #39d353;
-  --btn: #238636;
-  --btn-edge: #0f5323;
-  --c0: #161b22; --c1: #0e4429; --c2: #006d32; --c3: #26a641; --c4: #39d353;
+  --accent: #4deb9a;
+  --btn: #14805a;
+  --btn-edge: #0a4632;
+  --c0: #131b21; --c1: #12463a; --c2: #11795a; --c3: #22b57c; --c4: #63f2a6;
   --radius: 8px;
   --card-hi: inset 0 1px 0 rgba(255,255,255,.06);
   --font: 'Contrib', ui-monospace, monospace;
@@ -247,7 +247,7 @@ body.wide .side { display: flex; }
 .powerups .tag { color: var(--fg); }
 .powerups .tag::before { content: '$ '; color: var(--muted); }
 .powerups .small { display: block; }
-kbd { display: inline-block; padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 4px; background: #161b22; font: inherit; }
+kbd { display: inline-block; padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 4px; background: #131b21; font: inherit; }
 .pause-btn {
   position: absolute; display: none; bottom: 8px; right: 8px;
   width: 48px; height: 40px; border: 1px solid var(--line); border-radius: 8px; background: rgba(13,17,26,.6); cursor: pointer;

@@ -6,5 +6,6 @@ node_modules/
 dist/
 build/
 .cache/
+Contribrick.html
 GitBreakout.html
 demo/*.mp4

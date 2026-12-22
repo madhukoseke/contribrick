@@ -22,5 +22,5 @@ jobs:
         run: node tests/smoke.js
       - uses: actions/upload-artifact@v4
         with:
-          name: GitBreakout
-          path: GitBreakout.html
+          name: Contribrick
+          path: Contribrick.html

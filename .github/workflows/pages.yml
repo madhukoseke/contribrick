@@ -32,8 +32,8 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp GitBreakout.html _site/index.html
-          cp GitBreakout.html _site/GitBreakout.html
+          cp Contribrick.html _site/index.html
+          cp Contribrick.html _site/Contribrick.html
           cp assets/og.png _site/og.png
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5

@@ -1,7 +1,7 @@
-/* Record a full-screen GitBreakout demo video.
+/* Record a full-screen Contribrick demo video.
    Drives the real UI with Playwright, captures frames via the Chrome DevTools screencast,
    then encodes an H.264 MP4 with ffmpeg. The paddle is driven by the built-in AI and long
-   stretches are fast-forwarded with GitBreakout.speed() (a "▶▶ N×" badge marks them).
+   stretches are fast-forwarded with Contribrick.speed() (a "▶▶ N×" badge marks them).
 
    Usage (Playwright installed anywhere on NODE_PATH):
      NODE_PATH=/tmp/gbrec/node_modules node tools/record-demo.cjs [username] [url] [out.mp4]
@@ -13,10 +13,10 @@ const { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 
 const USER = process.argv[2] || 'madhukoseke';
-const URL = process.argv[3] || 'http://localhost:8791/GitBreakout.html';
-const OUT = path.resolve(process.argv[4] || path.join(__dirname, '..', 'demo', `gitbreakout-demo-${USER}.mp4`));
+const URL = process.argv[3] || 'http://localhost:8791/Contribrick.html';
+const OUT = path.resolve(process.argv[4] || path.join(__dirname, '..', 'demo', `contribrick-demo-${USER}.mp4`));
 const VW = 1920, VH = 1080;
-const FRAMES = path.join(require('os').tmpdir(), 'gitbreakout-frames');
+const FRAMES = path.join(require('os').tmpdir(), 'contribrick-frames');
 const FPS = 30;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -58,9 +58,9 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
     document.body.appendChild(b);
   });
   const badge = (txt) => page.evaluate((t) => { const b = document.getElementById('demo-ff'); b.textContent = t || ''; b.style.display = t ? 'block' : 'none'; }, txt);
-  const setSpeed = async (x) => { await page.evaluate((v) => window.GitBreakout.speed(v), x); await badge(x > 1 ? `▶▶ ${x}×` : ''); };
+  const setSpeed = async (x) => { await page.evaluate((v) => window.Contribrick.speed(v), x); await badge(x > 1 ? `▶▶ ${x}×` : ''); };
   const state = () => page.evaluate(() => {
-    const S = window.GitBreakout.state;
+    const S = window.Contribrick.state;
     const o = document.querySelector('.overlay');
     return {
       screen: document.body.dataset.screen,
@@ -125,8 +125,8 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
   /* ---------- 3. play through the year's campaign ---------- */
   for (let levelNo = 0; levelNo < 12; levelNo++) {
-    await page.waitForFunction(() => window.GitBreakout.state && window.GitBreakout.state.phase, null, { timeout: 15000 });
-    await page.evaluate(() => window.GitBreakout.ai(true));
+    await page.waitForFunction(() => window.Contribrick.state && window.Contribrick.state.phase, null, { timeout: 15000 });
+    await page.evaluate(() => window.Contribrick.ai(true));
     const st0 = await state();
     log(`level ${levelNo + 1}: ${st0.level} (${st0.total} bricks)`);
     await setSpeed(1);
@@ -135,7 +135,7 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
     if (levelNo === 0) {
       // showcase every power-up at normal speed
       for (const [type, wait] of [['wide', 3000], ['multi', 3500], ['fire', 4000], ['life', 2500]]) {
-        await page.evaluate((t) => window.GitBreakout.spawnPowerup(t), type);
+        await page.evaluate((t) => window.Contribrick.spawnPowerup(t), type);
         await sleep(wait);
         const s = await state();
         if (s.done || s.phase === 'clearing') break;
@@ -157,7 +157,7 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
       }
       if (Date.now() - t0 > 150000 && !s.done && s.phase === 'play') {
         log('  level is dragging; sweeping the last bricks');
-        await page.evaluate(() => window.GitBreakout.forceClear());
+        await page.evaluate(() => window.Contribrick.forceClear());
       }
       await sleep(200);
     }
