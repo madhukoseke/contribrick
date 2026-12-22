@@ -2,7 +2,9 @@
 
 Draft for the first release, version 1.0. The text, links, category, screenshots, price and countries were entered in App Store Connect on December 21, 2026, and nothing has been submitted. If you change something here, change it there too.
 
-**Not in App Store Connect yet:** the parts about GitHub sign-in and high scores, in the description, the privacy answer and the review notes. Add them there once a build has them.
+The description and the review notes there were updated on December 22, 2026 with GitHub sign-in and high scores.
+
+**Not in App Store Connect yet:** the privacy answer, the age rating, content rights, and the GitHub test account that the review notes mention.
 
 ## Text
 
@@ -77,7 +79,7 @@ Build more. Play more.
 | Marketing URL (optional) | https://madhukoseke.github.io/contribrick/ |
 | Privacy policy URL | https://madhukoseke.github.io/contribrick/privacy.html |
 | Copyright | 2026 Madhu Koseke |
-| Version | 1.0. The project still says 0.1.0 |
+| Version | 1.0 |
 
 ## Screenshots
 
