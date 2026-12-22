@@ -18,7 +18,9 @@ public enum Rules {
     public static let cell = 41.0
     /// Leaves a lane above the wall for the ball to break through into.
     public static let wallTop = 190.0
-    public static let goldHits = 5
+    /// Hits a brick takes, by level. Most break at once, so the opening never drags.
+    static let hits = [0, 1, 1, 2, 3]
+    static let goldHits = 4
 
     // Paddle and ball
     public static let paddleY = 1118.0
@@ -28,9 +30,9 @@ public enum Rules {
     public static let ballRadius = 10.0
     /// Paddle movement closes this share of the gap each step: about 6 ms behind the thumb.
     static let paddleFollow = 0.5
-    static let baseSpeed = 640.0
-    static let speedGainPerBrick = 0.006
-    static let maxSpeedGain = 0.4
+    static let baseSpeed = 760.0
+    static let speedGainPerBrick = 0.005
+    static let maxSpeedGain = 0.3
     static let maxBounceAngle = 62.0 * DetMath.pi / 180
     /// sin(18 degrees): keeps the ball from skating sideways forever.
     static let minVerticalShare = 0.3090169943749474

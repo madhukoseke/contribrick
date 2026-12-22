@@ -81,9 +81,9 @@ struct GameTests {
         return game
     }
 
-    @Test func hitsFollowTheLevelAndTheBestDayTakesFive() throws {
+    @Test func busierDaysTakeMoreHits() throws {
         let game = Game(board: try board(), seed: 1)
-        #expect(game.bricks.map(\.maxHits) == [1, 2, 3, 4, 5])
+        #expect(game.bricks.map(\.maxHits) == [1, 1, 2, 3, 4])
         #expect(game.restTiles.count == 1)
     }
 
@@ -176,27 +176,31 @@ struct GameTests {
     }
 
     @Test func losingABallDuringTheSquashKeepsTheBricksTogether() throws {
-        let rows = ["1000000001"] + Array(repeating: "0000000000", count: 5) + ["1111111111"]
-        var game = Game(board: try Board(id: "s", name: "s", rows: rows), seed: 8)
-        var player = Autoplayer(style: .onlyReturns, seed: 8)
-        while game.phase != .squash, game.tick < 240 * 300 {
-            for input in player.inputs(for: game) { game.apply(input) }
-            game.step()
-        }
-        #expect(game.phase == .squash)
-        for _ in 0..<150 where game.phase == .squash { game.step() }
-        // Dodge every ball until one is lost, unless the bricks merge first.
-        while game.phase == .squash {
-            let falling = game.balls.max { $0.y < $1.y }
-            game.apply(.move(to: (falling?.x ?? 0) > Rules.width / 2 ? 0 : Rules.width))
-            game.step()
-        }
-        try #require(game.phase == .respawning)
+        // In most games the ball merges the bricks before it can be dropped, so try a few.
+        var game = try #require((1...40).lazy.compactMap { try? ballLostDuringSquash(seed: $0) }.first)
         let places = game.bricks.filter(\.isAlive).map(\.x)
         while game.phase == .respawning { game.step() }
         for _ in 0..<5 { game.step() }
         #expect(game.phase == .squash)
         #expect(game.bricks.filter(\.isAlive).map(\.x) == places)
+    }
+
+    /// Plays to the squash merge, lets the bricks slide together, then dodges the ball.
+    private func ballLostDuringSquash(seed: UInt32) throws -> Game? {
+        let rows = ["1000000001"] + Array(repeating: "0000000000", count: 5) + ["1111111111"]
+        var game = Game(board: try Board(id: "s", name: "s", rows: rows), seed: seed)
+        var player = Autoplayer(style: .onlyReturns, seed: seed)
+        while game.phase != .squash, !game.isFinished, game.tick < 240 * 300 {
+            for input in player.inputs(for: game) { game.apply(input) }
+            game.step()
+        }
+        for _ in 0..<150 where game.phase == .squash { game.step() }
+        while game.phase == .squash {
+            let falling = game.balls.max { $0.y < $1.y }
+            game.apply(.move(to: (falling?.x ?? 0) > Rules.width / 2 ? 0 : Rules.width))
+            game.step()
+        }
+        return game.phase == .respawning ? game : nil
     }
 
     @Test func powerUpsDoWhatTheySay() {
@@ -259,7 +263,7 @@ struct ReplayTests {
     /// Fails if any platform rounds differently, which would break shared replays.
     /// When the rules change on purpose, raise `Rules.version` and update the number.
     @Test func everyPlatformAgrees() {
-        #expect(recorded(seed: 1, seconds: 30).game.fingerprint == 15_424_406_000_927_447_768)
+        #expect(recorded(seed: 1, seconds: 30).game.fingerprint == 10_032_813_785_079_271_237)
     }
 
     @Test func differentSeedsPlayDifferently() {

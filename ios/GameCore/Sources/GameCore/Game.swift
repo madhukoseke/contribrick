@@ -66,6 +66,8 @@ public struct Game: Sendable {
         public let level: Int
         public let isGold: Bool
         public let maxHits: Int
+        /// The brightness to show, 1 to 4. Every hit dims a brick by one.
+        public var shade: Int { max(1, level - (maxHits - hitsLeft)) }
         public internal(set) var hitsLeft: Int
         /// Top-left corner.
         public internal(set) var x: Double
@@ -184,7 +186,7 @@ public struct Game: Sendable {
             case .rest:
                 tiles.append(RestTile(id: tiles.count, x: x, y: y))
             case .brick(let level, let gold):
-                let hits = gold ? Rules.goldHits : level
+                let hits = gold ? Rules.goldHits : Rules.hits[level]
                 bricks.append(Brick(
                     id: bricks.count, row: row, level: level, isGold: gold,
                     maxHits: hits, hitsLeft: hits, x: x, y: y
@@ -741,7 +743,8 @@ public struct Game: Sendable {
         }
     }
 
-    mutating func give(_ kind: PowerUp, x: Double) {
+    /// Applies a power-up directly. Replays do not record this, so only tests and the speed test use it.
+    public mutating func give(_ kind: PowerUp, x: Double) {
         events.append(.capsuleCaught(kind, x: x))
         switch kind {
         case .multiball: splitBalls()

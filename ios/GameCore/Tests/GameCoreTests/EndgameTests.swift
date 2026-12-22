@@ -79,4 +79,28 @@ struct EndgameTests {
         #expect(Self.percentile(endings, 0.5) < 5)
         #expect(Self.percentile(endings, 0.9) < 8)
     }
+
+    /// With a hit per level and a slower ball, only 9 to 11 bricks broke in the first
+    /// 30 seconds and a level dragged past 100.
+    @Test("The first wall falls at a satisfying pace", arguments: [Autoplayer.Style.aims, .onlyReturns])
+    func firstWallMovesFast(style: Autoplayer.Style) async {
+        let games = await withTaskGroup(of: (early: Double, total: Double).self) { group in
+            for seed in 1...UInt32(60) {
+                group.addTask {
+                    var game = Game(board: .firstWall, seed: seed)
+                    var player = Autoplayer(style: style, seed: seed + 1)
+                    var early = 0
+                    while !game.isFinished, game.tick < 240 * 400 {
+                        for input in player.inputs(for: game) { game.apply(input) }
+                        game.step()
+                        if game.tick == 240 * 30 { early = game.brickCount - game.bricksLeft }
+                    }
+                    return (Double(early), Double(game.tick) * Rules.step)
+                }
+            }
+            return await group.reduce(into: []) { $0.append($1) }
+        }
+        #expect(Self.percentile(games.map(\.early), 0.5) >= 15)
+        #expect(Self.percentile(games.map(\.total), 0.5) < 80)
+    }
 }
