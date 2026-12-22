@@ -4,6 +4,21 @@
 
 const W = 720;               // logical game width
 const H = 960;               // logical game height
+
+/* ---------- analytics (GoatCounter) ----------
+   Set GOATCOUNTER_CODE to the site code (CODE.goatcounter.com) to switch it on.
+   The /count endpoint is called directly instead of loading count.js, which would
+   send the page's query string, and with it the GitHub username. */
+const GOATCOUNTER_CODE = '';
+const ANALYTICS_ON = !!GOATCOUNTER_CODE && typeof location !== 'undefined' && location.hostname === 'madhukoseke.github.io';
+function track(path, isEvent = true) {
+  if (!ANALYTICS_ON) return;
+  const q = new URLSearchParams({ p: path, e: String(isEvent), rnd: Math.random().toString(36).slice(2, 7) });
+  if (!isEvent && document.referrer) q.set('r', document.referrer);
+  const img = new Image();
+  img.referrerPolicy = 'origin';
+  img.src = `https://${GOATCOUNTER_CODE}.goatcounter.com/count?${q}`;
+}
 const TAU = Math.PI * 2;
 const DAY_MS = 86400000;
 
