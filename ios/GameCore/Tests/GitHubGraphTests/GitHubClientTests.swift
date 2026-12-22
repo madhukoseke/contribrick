@@ -45,7 +45,10 @@ private actor FakeGitHub {
 @Suite("Signing in to GitHub")
 struct SignInTests {
     private static let pending = FakeGitHub.Reply.ok(#"{"error":"authorization_pending"}"#)
-    private static let approved = FakeGitHub.Reply.ok(#"{"access_token":"gho_test","token_type":"bearer","scope":""}"#)
+    private static let approved = FakeGitHub.Reply.ok("""
+        {"access_token":"gho_test","expires_in":28800,"refresh_token":"ghr_test",
+         "refresh_token_expires_in":15897600,"token_type":"bearer","scope":""}
+        """)
     private let code = GitHubClient.SignInCode(text: "WDJB-MJHT", device: "device", secondsBetweenChecks: 5, secondsLeft: 60)
 
     @Test func asksForACodeWithoutAnyScope() async throws {
@@ -63,7 +66,7 @@ struct SignInTests {
 
     @Test func waitsForApproval() async throws {
         let github = FakeGitHub([Self.pending, Self.pending, Self.approved])
-        #expect(try await github.client.token(for: code) == "gho_test")
+        #expect(try await github.client.token(for: code) == .init(access: "gho_test", refresh: "ghr_test"))
         #expect(await github.pauses == [5, 5, 5])
         let body = await github.body(0)
         #expect(Set(body.split(separator: "&").map(String.init)) == [
@@ -80,7 +83,7 @@ struct SignInTests {
     /// Switching apps to look something up drops the connection for a moment.
     @Test func aLostConnectionDoesNotEndTheSignIn() async throws {
         let github = FakeGitHub([.noConnection, .status(503), Self.approved])
-        #expect(try await github.client.token(for: code) == "gho_test")
+        #expect(try await github.client.token(for: code).access == "gho_test")
     }
 
     @Test(arguments: [
@@ -108,8 +111,16 @@ struct SignInTests {
     }
 }
 
+private actor Kept {
+    private(set) var tokens: [GitHubClient.Token] = []
+    func keep(_ token: GitHubClient.Token) { tokens.append(token) }
+}
+
 @Suite("Reading the graph")
 struct GraphTests {
+    private static let token = GitHubClient.Token(access: "gho_test", refresh: "ghr_test")
+    private static let today = CalendarDay(rawValue: 21_000)
+
     private static func year(_ year: Int, _ days: [(String, Int, String)]) -> String {
         let days = days.map { #"{"date":"\#($0.0)","contributionCount":\#($0.1),"contributionLevel":"\#($0.2)"}"# }
         return #""y\#(year)":{"contributionCalendar":{"weeks":[{"contributionDays":[\#(days.joined(separator: ","))]}]}}"#
@@ -125,7 +136,7 @@ struct GraphTests {
             \(Self.year(2025, [("2025-03-01", 2, "SECOND_QUARTILE")]))}}}
             """)])
         let today = try #require(CalendarDay("2026-12-21"))
-        let graph = try await github.client.graph(token: "gho_test", through: today)
+        let graph = try await github.client.graph(token: Self.token, through: today) { _ in }
         #expect(graph.login == "octocat")
         #expect(graph.days.map(\.date) == ["2025-03-01", "2026-12-20", "2026-12-21"].compactMap { CalendarDay($0) })
         #expect(graph.days.map(\.level) == [2, 4, 0])
@@ -141,15 +152,57 @@ struct GraphTests {
         let years = Array((2004...2026).reversed())
         let empty = FakeGitHub.Reply.ok(#"{"data":{"viewer":{}}}"#)
         let github = FakeGitHub([Self.viewer(years), empty, empty, empty])
-        let graph = try await github.client.graph(token: "gho_test", through: CalendarDay(rawValue: 21_000))
+        let graph = try await github.client.graph(token: Self.token, through: Self.today) { _ in }
         #expect(graph.days.isEmpty)
         #expect(await github.requests.count == 4)
     }
 
     @Test func aNewAccountHasNoYears() async throws {
         let github = FakeGitHub([Self.viewer([])])
-        let graph = try await github.client.graph(token: "gho_test", through: CalendarDay(rawValue: 21_000))
+        let graph = try await github.client.graph(token: Self.token, through: Self.today) { _ in }
         #expect(graph.years.isEmpty)
+    }
+
+    @Test func swapsATokenThatRanOut() async throws {
+        let github = FakeGitHub([.status(401), .ok(#"{"access_token":"gho_new","refresh_token":"ghr_new"}"#), Self.viewer([])])
+        let kept = Kept()
+        let graph = try await github.client.graph(token: Self.token, through: Self.today) { await kept.keep($0) }
+        #expect(graph.login == "octocat")
+        #expect(await kept.tokens == [.init(access: "gho_new", refresh: "ghr_new")])
+        let requests = await github.requests
+        #expect(requests[1].url?.absoluteString == "https://github.com/login/oauth/access_token")
+        #expect(requests[1].value(forHTTPHeaderField: "Authorization") == nil)
+        #expect(Set(await github.body(1).split(separator: "&").map(String.init)) == [
+            "client_id=test-id", "grant_type=refresh_token", "refresh_token=ghr_test",
+        ])
+        #expect(requests[2].value(forHTTPHeaderField: "Authorization") == "Bearer gho_new")
+    }
+
+    /// Only a clear no from GitHub may sign someone out. Anything else can be tried again.
+    @Test(arguments: [
+        (FakeGitHub.Reply.ok(#"{"error":"bad_refresh_token"}"#), GitHubClient.Problem.signedOut),
+        (.ok(#"{"error":"something_else"}"#), .unexpected), (.noConnection, .offline), (.status(503), .busy),
+    ])
+    private func saysWhyASwapFailed(reply: FakeGitHub.Reply, problem: GitHubClient.Problem) async {
+        let github = FakeGitHub([.status(401), reply])
+        let kept = Kept()
+        await #expect(throws: problem) {
+            try await github.client.graph(token: Self.token, through: Self.today) { await kept.keep($0) }
+        }
+        #expect(await kept.tokens.isEmpty)
+        #expect(await github.requests.count == 2)
+    }
+
+    @Test func swapsOnlyOnce() async {
+        let github = FakeGitHub([.status(401), .ok(#"{"access_token":"gho_new","refresh_token":"ghr_new"}"#), .status(401)])
+        await #expect(throws: GitHubClient.Problem.signedOut) {
+            try await github.client.graph(token: Self.token, through: Self.today) { _ in }
+        }
+        #expect(await github.requests.count == 3)
+    }
+
+    @Test func aTokenSurvivesBeingStored() throws {
+        #expect(try JSONDecoder().decode(GitHubClient.Token.self, from: JSONEncoder().encode(Self.token)) == Self.token)
     }
 
     @Test(arguments: [
@@ -159,7 +212,7 @@ struct GraphTests {
     private func saysWhatWentWrong(reply: FakeGitHub.Reply, problem: GitHubClient.Problem) async {
         let github = FakeGitHub([reply])
         await #expect(throws: problem) {
-            try await github.client.graph(token: "gho_test", through: CalendarDay(rawValue: 21_000))
+            try await github.client.graph(token: .init(access: "gho_test", refresh: nil), through: Self.today) { _ in }
         }
     }
 
@@ -171,7 +224,7 @@ struct GraphTests {
             FakeGitHub.Reply.ok(String(decoding: try Data(contentsOf: folder.appending(path: $0)), as: UTF8.self))
         }
         let github = FakeGitHub(replies + [.ok(#"{"data":{"viewer":{}}}"#)])
-        let graph = try await github.client.graph(token: "gho_test", through: CalendarDay(rawValue: 30_000))
+        let graph = try await github.client.graph(token: Self.token, through: CalendarDay(rawValue: 30_000)) { _ in }
         #expect(graph.days.count > 3650)
         #expect(!graph.years.isEmpty)
         print("real reply: \(graph.days.count) days, \(graph.years.count) years with walls, \(graph.years.flatMap(\.walls).count) walls")

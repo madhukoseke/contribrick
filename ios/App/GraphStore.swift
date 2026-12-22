@@ -73,9 +73,8 @@ final class GraphStore {
             self.step = .waiting(code)
             let token = try await self.client.token(for: code)
             // Approved at the same moment as Cancel was tapped: Cancel wins.
-            try Task.checkCancellation()
+            try self.keep(token)
             self.page.close()
-            self.setHasToken(Keychain.save(token))
             try await self.fetch(with: token)
         }
     }
@@ -120,12 +119,18 @@ final class GraphStore {
         }
     }
 
-    private func fetch(with token: String) async throws {
+    private func keep(_ token: GitHubClient.Token) throws {
+        // Signing out must not be undone by a token that was still on its way.
+        try Task.checkCancellation()
+        setHasToken(Keychain.save(token))
+    }
+
+    private func fetch(with token: GitHubClient.Token) async throws {
         step = .loading
         let date = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: .now)
         let today = CalendarDay(year: date.year ?? 0, month: date.month ?? 1, day: date.day ?? 1)
-        let graph = try await client.graph(token: token, through: today)
-        // Signing out while this was on its way must not bring the graph back.
+        let graph = try await client.graph(token: token, through: today) { try await self.keep($0) }
+        // Nor by a graph.
         try Task.checkCancellation()
         show(Saved(graph: graph, loadedAt: .now))
         file.save(Saved(graph: graph, loadedAt: loadedAt))
