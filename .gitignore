@@ -9,3 +9,9 @@ build/
 Contribrick.html
 GitBreakout.html
 demo/*.mp4
+
+# iOS
+.build/
+DerivedData/
+xcuserdata/
+ios/Config/Local.xcconfig
