@@ -1,0 +1,53 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Runs the same games as the macOS job. Both must reach the same fingerprint, or replays
+  # would play out differently from one platform to the next.
+  rules-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the game rules
+        working-directory: ios/GameCore
+        run: swift test -c release -Xswiftc -enable-testing
+
+  rules-macos:
+    runs-on: xcode-27
+    timeout-minutes: 15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the game rules
+        working-directory: ios/GameCore
+        run: swift test -c release -Xswiftc -enable-testing
+
+  app:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for the simulator
+        run: >
+          xcodebuild build
+          -project ios/Contribrick.xcodeproj
+          -scheme Contribrick
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO
