@@ -37,6 +37,13 @@ public struct GitHubClient: Sendable {
         }
     }
 
+    /// What GitHub hands out once the code is approved.
+    public struct Token: Sendable, Equatable, Codable {
+        let access: String
+        /// Buys a new token when `access` stops working, after eight hours. It works only once.
+        let refresh: String?
+    }
+
     /// Returns the response body and the HTTP status.
     public typealias Send = @Sendable (URLRequest) async throws -> (Data, Int)
 
@@ -77,19 +84,15 @@ public struct GitHubClient: Sendable {
     }
 
     /// Waits until the person approves the code on GitHub, and returns the token.
-    public func token(for code: SignInCode) async throws -> String {
-        struct Reply: Decodable {
-            let access_token: String?
-            let error: String?
-        }
+    public func token(for code: SignInCode) async throws -> Token {
         var pause = code.secondsBetweenChecks
         var waited = 0
         while waited < code.secondsLeft {
             try await sleep(pause)
             waited += pause
-            let reply: Reply
+            let reply: TokenReply
             do {
-                reply = try await self.reply(Reply.self, to: form("oauth/access_token", [
+                reply = try await self.reply(TokenReply.self, to: form("oauth/access_token", [
                     "client_id": clientID,
                     "device_code": code.device,
                     "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
@@ -98,7 +101,7 @@ public struct GitHubClient: Sendable {
                 // The app may have been in the background. The code is still good, so keep going.
                 continue
             }
-            if let token = reply.access_token { return token }
+            if let token = reply.token { return token }
             switch reply.error {
             case "authorization_pending": break
             case "slow_down": pause += 5
@@ -108,6 +111,24 @@ public struct GitHubClient: Sendable {
             }
         }
         throw Problem.codeExpired
+    }
+
+    /// Swaps a token that ran out for a new one. The old one is useless afterwards.
+    private func renewed(_ token: Token) async throws -> Token {
+        guard let refresh = token.refresh else { throw Problem.signedOut }
+        let reply = try await reply(TokenReply.self, to: form("oauth/access_token", [
+            "client_id": clientID, "grant_type": "refresh_token", "refresh_token": refresh,
+        ]))
+        if let token = reply.token { return token }
+        throw reply.error == "bad_refresh_token" ? Problem.signedOut : Problem.unexpected
+    }
+
+    private struct TokenReply: Decodable {
+        let access_token: String?
+        let refresh_token: String?
+        let error: String?
+
+        var token: Token? { access_token.map { Token(access: $0, refresh: refresh_token) } }
     }
 
     private func form(_ path: String, _ fields: [String: String]) -> URLRequest {
@@ -123,7 +144,22 @@ public struct GitHubClient: Sendable {
     // MARK: Reading the graph
 
     /// Every year of the signed-in person's graph.
-    public func graph(token: String, through today: CalendarDay) async throws -> ContributionGraph {
+    ///
+    /// If the token has run out, this gets a new one first. `keep` has to store it, because
+    /// the old one no longer works.
+    public func graph(
+        token: Token, through today: CalendarDay, keep: @Sendable (Token) async throws -> Void
+    ) async throws -> ContributionGraph {
+        do {
+            return try await graph(token: token.access, through: today)
+        } catch Problem.signedOut {
+            let token = try await renewed(token)
+            try await keep(token)
+            return try await graph(token: token.access, through: today)
+        }
+    }
+
+    private func graph(token: String, through today: CalendarDay) async throws -> ContributionGraph {
         struct Viewer: Decodable {
             struct Contributions: Decodable { let contributionYears: [Int] }
             let login: String

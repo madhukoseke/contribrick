@@ -74,7 +74,9 @@ Sign in with GitHub, if you like, and your contribution graph becomes walls: one
 
 It uses GitHub's own API through the [device flow](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#device-flow): the app shows a code, and you enter it on github.com. That needs no server and no secret, and it asks for no scopes, so it can only read public information. The web game uses a service that scrapes GitHub instead. App Review guideline 5.2.2 asks for permission to use a third-party service, so the app doesn't.
 
-To turn it on, set `GITHUB_CLIENT_ID` in `ios/Config/Base.xcconfig`. Without one, the app hides everything about GitHub.
+Each token works for eight hours. After that the app swaps it for a new one by itself, so you stay signed in unless you stay away for six months.
+
+The app is registered on GitHub with the client ID in `ios/Config/Base.xcconfig`. The ID is public. Without one, the app hides everything about GitHub.
 
 ## High scores
 
