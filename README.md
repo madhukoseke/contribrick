@@ -153,6 +153,10 @@ python3 build_font.py fonts
 
 [MIT](LICENSE)
 
+## Analytics
+
+The live site can count visits and level starts, clears and game overs with [GoatCounter](https://www.goatcounter.com) (no cookies). GitHub usernames and tokens are never sent. It is off until `GOATCOUNTER_CODE` in `js/00-core.js` is set, and only runs on the live site.
+
 ## Disclaimer
 
 GitBreakout is a fan project. It is not affiliated with or endorsed by GitHub. GitHub is a trademark of GitHub, Inc.

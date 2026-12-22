@@ -177,7 +177,8 @@ const UI = (() => {
         tokenInput),
       scoreList,
       h('p', { class: 'foot muted' }, IS_TOUCH ? 'Drag to move · tap to launch' : 'Mouse or ← → to move · Space to launch · P to pause · M to mute'),
-      h('p', { class: 'foot muted' }, 'A fan project. Not affiliated with or endorsed by GitHub.'));
+      h('p', { class: 'foot muted' }, 'A fan project. Not affiliated with or endorsed by GitHub.'),
+      ANALYTICS_ON ? h('p', { class: 'foot muted' }, 'Anonymous, cookie-free visit counts via GoatCounter. Usernames are not sent.') : null);
     show('title', node);
     Background.setMode('title', logoSlot);
     requestAnimationFrame(() => Background.relayout());
@@ -571,6 +572,7 @@ const UI = (() => {
 
   function showGame() {
     const L = app.level;
+    track('level-start');
     gameCanvas = h('canvas', { class: 'game-canvas', 'aria-label': `GitBreakout: ${L.title}. Use mouse or arrow keys to move the paddle.`, role: 'img' });
     overlay = h('div', { class: 'overlay', hidden: true });
     const pauseBtn = h('button', { type: 'button', class: 'pause-btn', 'aria-label': 'Pause' }, 'II');
@@ -703,6 +705,7 @@ const UI = (() => {
   }
 
   function onClear(res) {
+    track('level-clear');
     const L = res.level;
     const run = app.run;
     const bonus = res.clearBonus + res.perfectBonus + res.comboBonus;
@@ -797,6 +800,7 @@ const UI = (() => {
   }
 
   function onOver(res) {
+    track('game-over');
     const run = app.run;
     const P = app.progress;
     const newHi = run.score > (P.hi || 0);
@@ -853,6 +857,7 @@ const UI = (() => {
         ]);
       }
     } catch (e) { /* fonts are a nicety */ }
+    track('/gitbreakout/', false);
     Background.init($('#bg'));
     const unlockAudio = () => {
       Sound.init();
