@@ -140,10 +140,12 @@ const window = {
 };
 function fireWin(type, ev) { for (const fn of (winListeners[type] || []).slice()) fn(Object.assign({ type, target: body, preventDefault() {} }, ev)); }
 
+const hits = [];   // analytics requests
 const sandbox = {
   window, document, console,
   setTimeout, clearTimeout, setInterval, clearInterval, URLSearchParams, AbortController,
-  location: { search: '' },
+  location: { search: '', hostname: 'madhukoseke.github.io' },
+  Image: class { set src(u) { hits.push(String(u)); } },
   performance: { now: () => now },
   requestAnimationFrame: (fn) => { rafQ.push({ fn, id: ++rafId }); return rafId; },
   cancelAnimationFrame: (id) => { rafQ = rafQ.filter((r) => r.id !== id); },
@@ -324,6 +326,12 @@ const overlayOpen = () => { const o = app.querySelector('.overlay'); return !!o 
   S = GB.state;
   console.log(`  info  ${S.t.toFixed(0)}s simulated: phase=${S.phase} broken=${S.broken}/${S.total} livesLost=${S.livesLost} score=${S.run.score} maxCombo=${S.maxCombo}`);
   check(S.broken / S.total > 0.5, 'AI makes real progress through a level');
+
+  console.log('analytics');
+  const paths = hits.map((u) => new URL(u).searchParams.get('p'));
+  check(hits.length > 0 && hits.every((u) => u.startsWith('https://madhukoseke.goatcounter.com/count?')), `hits go to GoatCounter only (${hits.length})`);
+  check(['/contribrick/', 'level-start', 'level-clear', 'game-over'].every((p) => paths.includes(p)), 'visit, level start, clear and game over are counted');
+  check(!/mock-user|nobody-here|someone|gaearon|rubber-duck/.test(hits.join(' ')), 'usernames are never sent');
 
   console.log(failures ? `\n${failures} FAILED` : '\nall smoke checks passed');
   process.exit(failures ? 1 : 0);
