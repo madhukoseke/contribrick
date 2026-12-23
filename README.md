@@ -37,9 +37,9 @@ Deep links:
 - `Contribrick.html?user=torvalds` loads a user straight away
 - `Contribrick.html?user=rubber-duck&demo` uses the offline demo graph
 
-## iPhone app (in progress)
+## iPhone app
 
-A native version is being built in `ios/`, with its own twist: your rest days charge a "pull" that brings the ball back to you. There is a new Daily Board every day, the same wall for everyone, with one scored try and a result to share. Read [the design](docs/DESIGN.md) and [the resources](docs/RESOURCES.md) behind it.
+A native version lives in `ios/`, with its own twist: your rest days charge a "pull" that brings the ball back to you. There is a new Daily Board every day, the same wall for everyone, with one scored try and a result to share. Read [the design](docs/DESIGN.md) and [the resources](docs/RESOURCES.md) behind it, [how to release it](docs/RELEASING.md), and [what still needs work](docs/TECH_DEBT.md).
 
 Open `ios/Contribrick.xcodeproj` in Xcode 27.2 and run it on an iOS 26 or newer simulator. No Apple account is needed. To run it on your own iPhone, follow the note in `ios/Config/Base.xcconfig`.
 
@@ -104,7 +104,7 @@ contribrick/
 ├── build_font.py             # generates the Contrib pixel fonts (fontTools)
 ├── fonts/                    # generated WOFF fonts + base64 bundle
 ├── ios/                      # native iPhone app (Swift)
-├── docs/                     # design and resources for the iPhone app
+├── docs/                     # design, releases and tech debt
 ├── tests/smoke.js            # Node smoke test with a mocked DOM/canvas
 └── tools/record-demo.cjs     # Playwright demo-video recorder
 ```
@@ -160,7 +160,7 @@ The fonts only need rebuilding when the bitmaps in `build_font.py` change:
 
 ```bash
 pip install fonttools
-python3 build_font.py fonts
+python3 build_font.py fonts ios/App/Fonts   # web fonts, then iPhone fonts
 ```
 
 ## License
