@@ -169,7 +169,7 @@ python3 build_font.py fonts
 
 ## Analytics
 
-The live site can count visits and level starts, clears and game overs with [GoatCounter](https://www.goatcounter.com) (no cookies). GitHub usernames and tokens are never sent. It is off until `GOATCOUNTER_CODE` in `js/00-core.js` is set, and only runs on the live site.
+The live site counts visits and level starts, clears and game overs with [GoatCounter](https://www.goatcounter.com) (no cookies). GitHub usernames and tokens are never sent. It only runs on the live site, never on local copies. The numbers are at https://madhukoseke.goatcounter.com (sign-in needed). To switch it off, empty `GOATCOUNTER_CODE` in `js/00-core.js` and update `privacy.html`.
 
 ## Disclaimer
 
