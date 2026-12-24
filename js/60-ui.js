@@ -127,7 +127,7 @@ const UI = (() => {
       h('button', { type: 'submit', class: 'btn primary big' }, 'Start ▶'));
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const v = input.value.trim().replace(/^@/, '').replace(/^https?:\/\/github\.com\//i, '').replace(/\/.*$/, '');
+      const v = input.value.trim().replace(/^@/, '').replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, '').replace(/[/?#].*$/, '');
       if (!v) { err.textContent = 'Enter a GitHub username to build your levels.'; input.focus(); return; }
       if (!USERNAME_RE.test(v)) { err.textContent = 'That doesn’t look like a GitHub username.'; input.focus(); return; }
       err.textContent = '';
@@ -178,7 +178,10 @@ const UI = (() => {
       scoreList,
       h('p', { class: 'foot muted' }, IS_TOUCH ? 'Drag to move · tap to launch' : 'Mouse or ← → to move · Space to launch · P to pause · M to mute'),
       h('p', { class: 'foot muted' }, 'A fan project. Not affiliated with or endorsed by GitHub.'),
-      ANALYTICS_ON ? h('p', { class: 'foot muted' }, 'Anonymous, cookie-free visit counts via GoatCounter. Usernames are not sent.') : null);
+      ANALYTICS_ON ? h('p', { class: 'foot muted' }, 'Anonymous, cookie-free visit counts via GoatCounter. Usernames are not sent.') : null,
+      h('p', { class: 'foot foot-links' },
+        h('a', { href: 'privacy.html' }, 'Privacy'),
+        h('a', { href: 'https://github.com/madhukoseke/contribrick', target: '_blank', rel: 'noopener' }, 'Source on GitHub')));
     show('title', node);
     Background.setMode('title', logoSlot);
     requestAnimationFrame(() => Background.relayout());
@@ -326,7 +329,7 @@ const UI = (() => {
           h('p', { class: 'login' }, '@' + model.login),
           h('p', { class: 'badge' }, sourceLabel))),
       h('dl', { class: 'stats' },
-        stat('Total', fmt(st.total), 'contributions'),
+        stat('Total', fmt(st.total), 'all time'),
         stat('Active days', fmt(st.activeDays)),
         stat('Best streak', fmt(st.longest), st.longest === 1 ? 'day' : 'days'),
         st.best ? stat('Best day', fmt(st.best.count), prettyDate(st.best.date, true)) : stat('Best day', '–'),

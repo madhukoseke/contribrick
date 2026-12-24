@@ -44,6 +44,7 @@ const Background = (() => {
     canvas = cv;
     g = canvas.getContext('2d');
     window.addEventListener('resize', layout);
+    window.addEventListener('scroll', followSlot, { passive: true });
     layout();
     last = performance.now();
     raf = requestAnimationFrame(frame);
@@ -98,6 +99,14 @@ const Background = (() => {
       lv[y * LOGO_COLS + x] = LOGO_BITS[y][x] ? (rng() < 0.18 ? 3 : 4) : rng() < 0.12 ? 1 : 0;
     }
     logo = { c0, r0, glow, lv };
+  }
+
+  // the canvas is fixed to the window, so move the logo along with its slot
+  function followSlot() {
+    if (!logo || !slotEl) return;
+    const r = slotEl.getBoundingClientRect();
+    const r0 = Math.round((r.top + r.height / 2 - oy) / pitch - LOGO_ROWS / 2);
+    if (r0 !== logo.r0) { logo.r0 = r0; draw(); }
   }
 
   function resetBall() {

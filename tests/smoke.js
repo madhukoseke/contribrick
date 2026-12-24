@@ -197,7 +197,7 @@ const overlayOpen = () => { const o = app.querySelector('.overlay'); return !!o 
   }
   let fetched = '';
   fetchImpl = async (url) => { fetched = url; return { ok: true, status: 200, json: async () => ({ total: {}, contributions: days }) }; };
-  app.querySelector('#user').value = 'mock-user';
+  app.querySelector('#user').value = 'www.github.com/mock-user/repo?tab=x';   // pasted links work too
   app.querySelector('form').dispatch('submit');
   await sleep(1100);
   run(0.5);

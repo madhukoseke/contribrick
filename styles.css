@@ -133,6 +133,9 @@ body.crt #crt {
 .scores .pts { color: var(--gold); }
 .label { margin: 0; font-size: 16px; font-weight: normal; color: var(--muted); }
 .foot { margin-top: 8px; }
+.foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; }
+.foot-links a { padding: 4px 0; color: var(--muted); text-underline-offset: 4px; }
+.foot-links a:hover { color: var(--fg); }
 
 /* loading */
 .loading-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 16px; }
@@ -155,7 +158,7 @@ body.crt #crt {
 .levels-screen { max-width: 1280px; margin: 0 auto; padding-top: 16px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
 .brand { font-family: var(--font-dots); font-size: 24px; line-height: 32px; color: var(--accent); }
-.profile-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: start; }
+.profile-layout { display: grid; grid-template-columns: 352px minmax(0, 1fr); gap: 24px; align-items: start; }
 .profile { text-align: left; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--card-hi); }
 .profile-head { display: flex; align-items: center; gap: 16px; }
 .avatar { width: 72px; height: 72px; flex: none; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 30%, transparent); background: var(--panel-solid); display: block; image-rendering: pixelated; }
@@ -164,8 +167,8 @@ body.crt #crt {
 .profile .login { color: var(--fg); margin: 0; font-size: 24px; line-height: 32px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .badge { display: inline-block; margin: 4px 0 0; padding: 0 8px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); }
 .stats { margin: 16px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.stats .stat { padding: 8px 12px 10px; background: rgba(1,4,9,.45); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--card-hi); min-width: 0; }
-.stats dt { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stats .stat { padding: 8px 8px 10px; background: rgba(1,4,9,.45); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--card-hi); min-width: 0; }
+.stats dt { color: var(--muted); }
 .stats dd { margin: 0; display: flex; flex-direction: column; }
 .stats .big { font-family: var(--font-dots); font-size: 24px; line-height: 32px; color: var(--fg); }
 .stats .sub { color: var(--muted); }
@@ -255,8 +258,10 @@ kbd { display: inline-block; padding: 0 6px; border: 1px solid var(--line); bord
 @media (pointer: coarse) { .pause-btn { display: block; } }
 
 /* overlays */
-.overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(4,7,13,.72); backdrop-filter: blur(3px); animation: fade .2s ease-out; }
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; overflow-y: auto; background: rgba(4,7,13,.72); backdrop-filter: blur(3px); animation: fade .2s ease-out; }
 .overlay[hidden] { display: none; }
+/* without side panels the board can be shorter than a panel, so use the whole screen */
+body:not(.wide) .overlay { position: fixed; z-index: 10; }
 .panel {
   width: min(100%, 440px); display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;
   padding: 32px 24px; background: rgba(13,17,26,.95); border: 1px solid var(--line); border-radius: 16px;
