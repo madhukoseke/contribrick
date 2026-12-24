@@ -209,6 +209,14 @@ const overlayOpen = () => { const o = app.querySelector('.overlay'); return !!o 
   check(app.querySelectorAll('.qcard').length >= 4, 'quarter cards rendered');
   const locked = app.querySelectorAll('.qcard').filter((c) => c.classList.contains('locked')).length;
   check(locked >= 3, `later quarters and boss start locked (${locked})`);
+  const cards = app.querySelectorAll('.qcard');
+  cards.find((c) => c.classList.contains('locked')).click();
+  check(app.querySelector('.qcard') && !app.querySelector('.game-canvas'), 'clicking a locked card does not start it');
+  cards.find((c) => /Play/.test(c.textContent)).click();
+  check(!!app.querySelector('.game-canvas'), 'clicking the card that says Play starts the level');
+  fireWin('keydown', { key: 'p' });
+  check(app.querySelector('.panel').getAttribute('aria-label') === 'Paused', 'the pause panel has a name for screen readers');
+  findButton(/Level select/).click();
 
   console.log('error states');
   fetchImpl = async () => ({ ok: false, status: 404, json: async () => ({ error: 'User not found' }) });
@@ -318,6 +326,22 @@ const overlayOpen = () => { const o = app.querySelector('.overlay'); return !!o 
   fireWin('keydown', { key: 'p' });
   run(0.5);
   check(GB.state.t > t0, 'P resumes');
+
+  console.log('keyboard');
+  const paddleX = () => GB.state.paddle.x;
+  let x0 = paddleX();
+  fireWin('keydown', { key: 'a', metaKey: true });
+  run(0.3);
+  check(paddleX() === x0, 'browser shortcuts do not move the paddle');
+  fireWin('keydown', { key: 'ArrowLeft' });
+  run(0.1);
+  check(paddleX() < x0, 'arrow keys move the paddle');
+  fireWin('blur');                       // the key is released in another window
+  check(text().includes('PAUSED'), 'losing focus pauses');
+  fireWin('keydown', { key: 'p' });
+  x0 = paddleX();
+  run(0.3);
+  check(paddleX() === x0, 'the paddle is not stuck moving after losing focus');
 
   console.log('full AI run on a fresh level');
   await GB.startDemo('gaearon');
