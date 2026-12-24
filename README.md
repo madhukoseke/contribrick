@@ -2,6 +2,8 @@
 
 **Build more. Play more.**
 
+![Contribrick: a contribution graph as a wall of bricks](assets/og.png)
+
 A retro arcade brick breaker where the bricks are your GitHub contribution graph. Enter any username, and every year of their history becomes a campaign: one level per quarter, plus a boss level made of that year's strongest weeks. Busier days make tougher bricks.
 
 **▶ Play it now: https://madhukoseke.github.io/contribrick/**
@@ -163,10 +165,6 @@ pip install fonttools
 python3 build_font.py fonts
 ```
 
-## License
-
-[MIT](LICENSE)
-
 ## Analytics
 
 The live site counts visits and level starts, clears and game overs with [GoatCounter](https://www.goatcounter.com) (no cookies). GitHub usernames and tokens are never sent. It only runs on the live site, never on local copies. The numbers are at https://madhukoseke.goatcounter.com (sign-in needed). To switch it off, empty `GOATCOUNTER_CODE` in `js/00-core.js` and update `privacy.html`.
@@ -174,3 +172,7 @@ The live site counts visits and level starts, clears and game overs with [GoatCo
 ## Disclaimer
 
 Contribrick is a fan project. It is not affiliated with or endorsed by GitHub. GitHub is a trademark of GitHub, Inc.
+
+## License
+
+[MIT](LICENSE)
