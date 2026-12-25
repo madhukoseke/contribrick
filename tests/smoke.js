@@ -212,8 +212,11 @@ const overlayOpen = () => { const o = app.querySelector('.overlay'); return !!o 
   const cards = app.querySelectorAll('.qcard');
   cards.find((c) => c.classList.contains('locked')).click();
   check(app.querySelector('.qcard') && !app.querySelector('.game-canvas'), 'clicking a locked card does not start it');
-  cards.find((c) => /Play/.test(c.textContent)).click();
-  check(!!app.querySelector('.game-canvas'), 'clicking the card that says Play starts the level');
+  check(!cards.some((c) => /Play/.test(c.textContent)), 'level cards do not offer a second Play');
+  cards.find((c) => c.classList.contains('open')).click();
+  check(!app.querySelector('.game-canvas'), 'clicking an open card only selects it');
+  findButton(/^Play ▶/).click();
+  check(!!app.querySelector('.game-canvas'), 'the Play button starts the selected level');
   fireWin('keydown', { key: 'p' });
   check(app.querySelector('.panel').getAttribute('aria-label') === 'Paused', 'the pause panel has a name for screen readers');
   findButton(/Level select/).click();

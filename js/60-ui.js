@@ -353,7 +353,7 @@ const UI = (() => {
     graphWrap.append(graphCanvas, tip);
 
     const GUTTER = 32;
-    const quarters = h('div', { class: 'quarters', style: { paddingLeft: GUTTER + 'px', gridTemplateColumns: Y.graph.spans.map((s) => s + 'fr').join(' ') } },
+    const quarters = h('div', { class: 'quarters', style: { gridTemplateColumns: Y.graph.spans.map((s) => s + 'fr').join(' ') } },
       Y.quarters.map((L) => quarterCard(L)));
     const boss = Y.boss ? bossCard(Y.boss) : null;
 
@@ -365,7 +365,7 @@ const UI = (() => {
         h('div', { class: 'legend-row' },
           h('span', { class: 'muted' }, `${plural(Y.playable.length + (Y.boss ? 1 : 0), 'level')} built from ${Y.year}`),
           legend()),
-        quarters, boss),
+        h('div', { class: 'level-cards', style: { paddingLeft: GUTTER + 'px' } }, quarters, boss)),
       detail);
 
     const node = h('main', { class: 'screen levels-screen' },
@@ -384,14 +384,17 @@ const UI = (() => {
       const b = h('button', { type: 'button', class: `qcard ${s}` + (app.level === L ? ' selected' : ''), 'aria-pressed': String(app.level === L), disabled: s === 'future' || s === 'empty' ? true : null },
         h('span', { class: 'qhead' }, h('span', { class: 'q' }, L.short), L.bricks ? thumb(L) : null),
         h('span', { class: 'range' }, L.range),
-        h('span', { class: 'meta' },
+        cleared ? cardStars(cleared) : h('span', { class: 'meta' },
           s === 'future' ? 'Not yet' :
           s === 'empty' ? 'No contributions' :
           s === 'locked' ? ' Locked' :
-          plural(L.bricks, 'brick')),
-        h('span', { class: 'stars', 'aria-label': cleared ? `${cleared.stars} of 3 stars` : 'Not cleared' }, cleared ? starsText(cleared.stars) : s === 'open' ? '▶ Play' : ''));
-      b.addEventListener('click', () => pickLevel(L, s));
+          plural(L.bricks, 'brick')));
+      b.addEventListener('click', () => selectLevel(L));
       return b;
+    }
+
+    function cardStars(cleared) {
+      return h('span', { class: 'stars', role: 'img', 'aria-label': `${cleared.stars} of 3 stars` }, starsText(cleared.stars));
     }
 
     function thumb(L) {
@@ -415,20 +418,14 @@ const UI = (() => {
       const s = levelState(L);
       const cleared = P.cleared[L.id];
       const b = h('button', { type: 'button', class: `qcard boss ${s}` + (app.level === L ? ' selected' : ''), 'aria-pressed': String(app.level === L) },
-        h('span', { class: 'q' }, '★ ' + L.title),
+        h('span', { class: 'qhead' }, h('span', { class: 'q' }, '★ ' + L.title), thumb(L)),
         h('span', { class: 'range' }, cap(L.sentence)),
-        h('span', { class: 'meta' }, s === 'locked' ? ' ' + lockReason(model, L, P) : `${plural(L.bricks, 'brick')} · boss level`),
-        h('span', { class: 'stars' }, cleared ? starsText(cleared.stars) : ''));
-      b.addEventListener('click', () => pickLevel(L, s));
+        cleared ? cardStars(cleared) : h('span', { class: 'meta' }, s === 'locked' ? ' ' + lockReason(model, L, P) : `${plural(L.bricks, 'brick')} · boss level`));
+      b.addEventListener('click', () => selectLevel(L));
       return b;
     }
 
-    // A card that says Play has to play. Locked and cleared cards show their details first.
-    function pickLevel(L, s) {
-      if (s === 'open' || (s === 'cleared' && app.level === L)) play(L);
-      else selectLevel(L);
-    }
-
+    // Cards only choose a level. The one Play button is in the detail card below.
     function selectLevel(L) {
       Sound.ui();
       app.level = L;
