@@ -1,10 +1,6 @@
 # App Store listing
 
-Draft for the first release, version 1.0. The text, links, category, screenshots, price and countries were entered in App Store Connect on December 21, 2026, and nothing has been submitted. If you change something here, change it there too.
-
-The description and the review notes there were updated on December 22, 2026 with GitHub sign-in and high scores.
-
-**Not in App Store Connect yet:** the privacy answer, the age rating, content rights, and the GitHub test account that the review notes mention.
+What App Store Connect says about version 1.0, which was sent to App Review on December 22, 2026 with build 3. If you change something here, change it there too.
 
 ## Text
 
@@ -91,9 +87,9 @@ Taken on an iPhone 18 Pro simulator at 1206 by 2622, with the game playing itsel
 4. `4-result.png`
 5. `5-past-boards.png`
 
-## Answers to confirm
+## Answers given to Apple
 
-These are statements to Apple, so the account holder should check them.
+The account holder confirmed these for version 1.0. Check them again if the app changes.
 
 **App privacy:** Data Not Collected. The app has no ads or analytics, and scores stay on the phone. If someone signs in with GitHub, their graph goes from GitHub to their phone and never to us.
 
@@ -101,24 +97,26 @@ These are statements to Apple, so the account holder should check them.
 
 **Export compliance:** already answered in `ios/Config/Info.plist`. The app uses no encryption of its own.
 
-**EU trader status:** only the account holder can decide this. Traders must show an address, phone number and email on the store page.
+**Content rights:** the app has the rights it needs to third-party content.
+
+**EU trader status:** declared by the account holder in App Store Connect. Traders must show an address, phone number and email on the store page.
 
 **Price:** free, with no in-app purchases. The store page shows the price itself, so the description does not repeat it.
 
 **Countries:** 174, which is everywhere except mainland China, plus any countries Apple adds later. Apple asks for extra declarations and paperwork in mainland China.
 
-**Mac:** not offered on Apple silicon Macs, because the app has not been tested there.
+**Mac and Apple Vision Pro:** not offered on either, because the app has not been tested there.
 
 **Release:** manual. After Apple approves version 1.0, it stays off the store until someone releases it in App Store Connect.
 
 ## Notes for App Review
 
-Apple's reviewers need a way to try the GitHub walls, so this needs a GitHub test account with some contributions. Enter it in App Store Connect yourself, and never in this file.
+Any GitHub account can try the GitHub walls, so there is no test account. GitHub allows one free account per person, so don't make a second one for Apple. If a reviewer can't sign in, attach a screen recording under the notes instead.
 
 ```
 No account or network connection is needed to play. Signing in with GitHub is optional. It turns the player's own contribution graph into extra walls, using GitHub's official API and read-only access to public information.
 
-To try it: tap Your graph, then Sign in, then Open GitHub. Paste the code and approve. A test account is in the sign-in details.
+To try it: tap Your graph, then Sign in, then Open GitHub. Paste the code and approve. Any GitHub account works.
 
 How to play: slide a thumb to move the paddle and lift it to launch the ball. While the ball is moving, flick down to pull it back. The first launch opens a practice wall. After that, the home screen shows the Daily Board. It allows one scored try a day, then unlimited play.
 
