@@ -8,7 +8,7 @@ A retro arcade brick breaker where the bricks are your GitHub contribution graph
 
 **▶ Play it now: https://madhukoseke.github.io/contribrick/**
 
-The whole game ships as one self-contained HTML file (~150 KB, with CSS, JS and pixel fonts inlined). It has no runtime dependencies.
+The whole game ships as one self-contained HTML file (~170 KB, with CSS, JS and pixel fonts inlined). It has no runtime dependencies.
 
 ## Features
 
@@ -64,7 +64,7 @@ cd ios/GameCore && swift test -c release -Xswiftc -enable-testing
 
 ### Data
 
-Contributions come from the public [github-contributions-api](https://github-contributions-api.jogruber.de) (`/v4/{user}?y=all`). If that fails, the game can use GitHub's GraphQL API with an optional personal token, which is kept in memory only. Errors (user not found, empty graph, network, rate limit, auth) each get a clear message and offer the demo graph.
+Contributions come from the public [github-contributions-api](https://github.com/grubersjoe/github-contributions-api) by grubersjoe (`/v4/{user}?y=all`), which reads public GitHub profiles. If that fails, the game can use GitHub's GraphQL API with an optional personal token, which is kept in memory only. Errors (user not found, empty graph, network, rate limit, auth) each get a clear message and offer the demo graph.
 
 `buildModel()` in `js/20-data.js` turns the raw days into years, quarters, boss levels and stats such as total, active days and longest streak.
 
@@ -124,7 +124,7 @@ The smoke test needs Node and no npm packages. It runs the game in a mocked DOM 
 - level clear, moving on to the next level, game over and pause
 - a full AI-played level
 
-GitHub Actions runs the same check on every push and pull request.
+GitHub Actions runs the same check on every pull request and every push to `main`.
 
 ## Debug API
 

@@ -318,7 +318,9 @@ body:not(.wide) .overlay { position: fixed; z-index: 10; }
   .qcard { padding: 8px; }
   .profile .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .qcard .q { font-size: 24px; line-height: 32px; }
-  .qcard .range { display: none; }
+  .quarters { grid-template-columns: 1fr 1fr !important; padding-left: 0 !important; } /* over the inline graph columns */
+  .qcard.boss .range { display: none; }
+  .qcard.boss .meta { white-space: normal; }
   .display { font-size: 32px; line-height: 40px; }
   .arcade { font-size: 32px; line-height: 40px; }
   .load-grid { grid-template-columns: repeat(20, 12px); grid-template-rows: repeat(7, 12px); gap: 3px; }

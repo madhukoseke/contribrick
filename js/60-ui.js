@@ -113,7 +113,7 @@ const UI = (() => {
     Game.stop();
     const input = h('input', {
       id: 'user', name: 'user', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-      maxlength: '39', placeholder: 'username', 'aria-describedby': 'user-error', 'data-autofocus': true,
+      maxlength: '200', placeholder: 'username', 'aria-describedby': 'user-error', 'data-autofocus': true,
       value: prefill || app.login || '',
     });
     const err = h('p', { id: 'user-error', class: 'form-error', role: 'alert' });
@@ -390,8 +390,7 @@ const UI = (() => {
           s === 'locked' ? ' Locked' :
           plural(L.bricks, 'brick')),
         h('span', { class: 'stars', 'aria-label': cleared ? `${cleared.stars} of 3 stars` : 'Not cleared' }, cleared ? starsText(cleared.stars) : s === 'open' ? '▶ Play' : ''));
-      b.addEventListener('click', () => selectLevel(L));
-      b.addEventListener('dblclick', () => { if (levelState(L) !== 'locked') play(L); });
+      b.addEventListener('click', () => pickLevel(L, s));
       return b;
     }
 
@@ -420,9 +419,14 @@ const UI = (() => {
         h('span', { class: 'range' }, cap(L.sentence)),
         h('span', { class: 'meta' }, s === 'locked' ? ' ' + lockReason(model, L, P) : `${plural(L.bricks, 'brick')} · boss level`),
         h('span', { class: 'stars' }, cleared ? starsText(cleared.stars) : ''));
-      b.addEventListener('click', () => selectLevel(L));
-      b.addEventListener('dblclick', () => { if (levelState(L) !== 'locked') play(L); });
+      b.addEventListener('click', () => pickLevel(L, s));
       return b;
+    }
+
+    // A card that says Play has to play. Locked and cleared cards show their details first.
+    function pickLevel(L, s) {
+      if (s === 'open' || (s === 'cleared' && app.level === L)) play(L);
+      else selectLevel(L);
     }
 
     function selectLevel(L) {
@@ -487,7 +491,13 @@ const UI = (() => {
       g.font = `16px ${FONT}`;
       g.fillStyle = MUTED;
       g.textAlign = 'left';
-      for (const m of Y.graph.months) g.fillText(m.label, GUTTER + m.col * pitch, 16);
+      let labelEnd = 0;   // on narrow screens, skip month names that would overlap
+      for (const m of Y.graph.months) {
+        const x = GUTTER + m.col * pitch;
+        if (x < labelEnd) continue;
+        g.fillText(m.label, x, 16);
+        labelEnd = x + g.measureText(m.label).width + 6;
+      }
       g.textAlign = 'left';
       g.font = `8px ${FONT}`;
       for (const [r, lab] of [[1, 'Mon'], [3, 'Wed'], [5, 'Fri']]) g.fillText(lab, 0, top + r * pitch + cell / 2 + 3);
@@ -683,8 +693,9 @@ const UI = (() => {
   }
 
   function openOverlay(cls, ...kids) {
+    const label = { pause: 'Paused', clear: 'Level clear', over: 'Game over' }[cls];
     overlay.className = 'overlay ' + cls;
-    overlay.replaceChildren(h('div', { class: 'panel', role: 'dialog', 'aria-modal': 'true' }, ...kids));
+    overlay.replaceChildren(h('div', { class: 'panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': label }, ...kids));
     overlay.hidden = false;
     const f = overlay.querySelector('[data-autofocus]') || overlay.querySelector('button');
     if (f) setTimeout(() => f.focus(), 30);
@@ -824,6 +835,7 @@ const UI = (() => {
   function onKey(ev, down) {
     const tag = (ev.target && ev.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (down && (ev.ctrlKey || ev.metaKey || ev.altKey)) return; // browser shortcuts such as Cmd+D
     const k = ev.key;
     if (down && (k === 'm' || k === 'M')) {
       const on = !(settings.sound || settings.music);
@@ -870,6 +882,8 @@ const UI = (() => {
     window.addEventListener('keydown', unlockAudio, { once: true, capture: true });
     window.addEventListener('keydown', (e) => onKey(e, true));
     window.addEventListener('keyup', (e) => onKey(e, false));
+    // a key released while another window has focus never sends keyup, so let go of both here
+    window.addEventListener('blur', () => { Game.setKey(-1, false); Game.setKey(1, false); });
     window.addEventListener('blur', () => { if (app.screen === 'game' && Game.running && !Game.paused && !Game.ai) togglePause(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && app.screen === 'game' && Game.running && !Game.paused && !Game.ai) togglePause(); });
 
