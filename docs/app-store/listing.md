@@ -1,6 +1,6 @@
 # App Store listing
 
-What App Store Connect says about version 1.0, which was sent to App Review on December 22, 2026 with build 3. If you change something here, change it there too.
+What App Store Connect says about version 1.0 (build 3), which was released on December 26, 2026: [Contribrick on the App Store](https://apps.apple.com/app/contribrick/id6850547613). If you change something here, change it there too.
 
 ## Text
 
@@ -107,7 +107,7 @@ The account holder confirmed these for version 1.0. Check them again if the app 
 
 **Mac and Apple Vision Pro:** not offered on either, because the app has not been tested there.
 
-**Release:** manual. After Apple approves version 1.0, it stays off the store until someone releases it in App Store Connect.
+**Release:** manual. After Apple approves a version, it stays off the store until someone releases it in App Store Connect.
 
 ## Notes for App Review
 

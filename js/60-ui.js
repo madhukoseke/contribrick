@@ -170,6 +170,7 @@ const UI = (() => {
       h('p', { class: 'lede' }, 'Your GitHub contribution graph is the brick wall. Busy days are tougher bricks.'),
       form, err, chips,
       h('p', { class: 'demo-line' }, btn('No internet? Play a demo graph', { kind: 'link', onclick: () => startLoad(input.value.trim() || DEMO_LOGIN, true) })),
+      h('p', { class: 'app-line' }, h('a', { href: 'https://apps.apple.com/app/contribrick/id6850547613', target: '_blank', rel: 'noopener' }, 'Get the free iPhone app')),
       h('div', { class: 'title-options' }, swatches, soundToggles(true)),
       h('details', { class: 'token' },
         h('summary', null, 'Use a GitHub token (optional)'),
