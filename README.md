@@ -2,11 +2,15 @@
 
 **Build more. Play more.**
 
+![Contribrick: a contribution graph as a wall of bricks](assets/og.png)
+
 A retro arcade brick breaker where the bricks are your GitHub contribution graph. Enter any username, and every year of their history becomes a campaign: one level per quarter, plus a boss level made of that year's strongest weeks. Busier days make tougher bricks.
 
 **▶ Play it now: https://madhukoseke.github.io/contribrick/**
 
-The whole game ships as one self-contained HTML file (~150 KB, with CSS, JS and pixel fonts inlined). It has no runtime dependencies.
+**Get the iPhone app: [Contribrick on the App Store](https://apps.apple.com/app/contribrick/id6850547613)** (free, iOS 26 or later)
+
+The whole game ships as one self-contained HTML file (~170 KB, with CSS, JS and pixel fonts inlined). It has no runtime dependencies.
 
 ## Features
 
@@ -39,9 +43,9 @@ Deep links:
 
 ## iPhone app
 
-A native version lives in `ios/`, with its own twist: your rest days charge a "pull" that brings the ball back to you. There is a new Daily Board every day, the same wall for everyone, with one scored try and a result to share. Read [the design](docs/DESIGN.md) and [the resources](docs/RESOURCES.md) behind it, [how to release it](docs/RELEASING.md), and [what still needs work](docs/TECH_DEBT.md).
+[Contribrick is on the App Store](https://apps.apple.com/app/contribrick/id6850547613), free, for iPhones with iOS 26 or later. It is a native version, built in `ios/`, with its own twist: your rest days charge a "pull" that brings the ball back to you. There is a new Daily Board every day, the same wall for everyone, with one scored try and a result to share. Read [the design](docs/DESIGN.md) and [the resources](docs/RESOURCES.md) behind it, [how to release it](docs/RELEASING.md), and [what still needs work](docs/TECH_DEBT.md).
 
-Open `ios/Contribrick.xcodeproj` in Xcode 27.2 and run it on an iOS 26 or newer simulator. No Apple account is needed. To run it on your own iPhone, follow the note in `ios/Config/Base.xcconfig`.
+To build it yourself, open `ios/Contribrick.xcodeproj` in Xcode 27.2 and run it on an iOS 26 or newer simulator. No Apple account is needed. To run it on your own iPhone, follow the note in `ios/Config/Base.xcconfig`.
 
 Test the game rules on macOS or Linux:
 
@@ -62,7 +66,7 @@ cd ios/GameCore && swift test -c release -Xswiftc -enable-testing
 
 ### Data
 
-Contributions come from the public [github-contributions-api](https://github-contributions-api.jogruber.de) (`/v4/{user}?y=all`). If that fails, the game can use GitHub's GraphQL API with an optional personal token, which is kept in memory only. Errors (user not found, empty graph, network, rate limit, auth) each get a clear message and offer the demo graph.
+Contributions come from the public [github-contributions-api](https://github.com/grubersjoe/github-contributions-api) by grubersjoe (`/v4/{user}?y=all`), which reads public GitHub profiles. If that fails, the game can use GitHub's GraphQL API with an optional personal token, which is kept in memory only. Errors (user not found, empty graph, network, rate limit, auth) each get a clear message and offer the demo graph.
 
 `buildModel()` in `js/20-data.js` turns the raw days into years, quarters, boss levels and stats such as total, active days and longest streak.
 
@@ -122,7 +126,7 @@ The smoke test needs Node and no npm packages. It runs the game in a mocked DOM 
 - level clear, moving on to the next level, game over and pause
 - a full AI-played level
 
-GitHub Actions runs the same check on every push and pull request.
+GitHub Actions runs the same check on every pull request and every push to `main`.
 
 ## Debug API
 
@@ -163,14 +167,14 @@ pip install fonttools
 python3 build_font.py fonts ios/App/Fonts   # web fonts, then iPhone fonts
 ```
 
-## License
-
-[MIT](LICENSE)
-
 ## Analytics
 
-The live site can count visits and level starts, clears and game overs with [GoatCounter](https://www.goatcounter.com) (no cookies). GitHub usernames and tokens are never sent. It is off until `GOATCOUNTER_CODE` in `js/00-core.js` is set, and only runs on the live site.
+The live site counts visits and level starts, clears and game overs with [GoatCounter](https://www.goatcounter.com) (no cookies). GitHub usernames and tokens are never sent. It only runs on the live site, never on local copies. The numbers are at https://madhukoseke.goatcounter.com (sign-in needed). To switch it off, empty `GOATCOUNTER_CODE` in `js/00-core.js` and update `privacy.html`.
 
 ## Disclaimer
 
 Contribrick is a fan project. It is not affiliated with or endorsed by GitHub. GitHub is a trademark of GitHub, Inc.
+
+## License
+
+[MIT](LICENSE)

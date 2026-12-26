@@ -6,10 +6,10 @@ const W = 720;               // logical game width
 const H = 960;               // logical game height
 
 /* ---------- analytics (GoatCounter) ----------
-   Set GOATCOUNTER_CODE to the site code (CODE.goatcounter.com) to switch it on.
+   GOATCOUNTER_CODE is the site code (CODE.goatcounter.com). Empty it to switch analytics off.
    The /count endpoint is called directly instead of loading count.js, which would
    send the page's query string, and with it the GitHub username. */
-const GOATCOUNTER_CODE = '';
+const GOATCOUNTER_CODE = 'madhukoseke';
 const ANALYTICS_ON = !!GOATCOUNTER_CODE && typeof location !== 'undefined' && location.hostname === 'madhukoseke.github.io';
 function track(path, isEvent = true) {
   if (!ANALYTICS_ON) return;

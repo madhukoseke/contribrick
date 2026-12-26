@@ -140,10 +140,12 @@ const window = {
 };
 function fireWin(type, ev) { for (const fn of (winListeners[type] || []).slice()) fn(Object.assign({ type, target: body, preventDefault() {} }, ev)); }
 
+const hits = [];   // analytics requests
 const sandbox = {
   window, document, console,
   setTimeout, clearTimeout, setInterval, clearInterval, URLSearchParams, AbortController,
-  location: { search: '' },
+  location: { search: '', hostname: 'madhukoseke.github.io' },
+  Image: class { set src(u) { hits.push(String(u)); } },
   performance: { now: () => now },
   requestAnimationFrame: (fn) => { rafQ.push({ fn, id: ++rafId }); return rafId; },
   cancelAnimationFrame: (id) => { rafQ = rafQ.filter((r) => r.id !== id); },
@@ -183,6 +185,7 @@ const overlayOpen = () => { const o = app.querySelector('.overlay'); return !!o 
   check(!!mem['gitbreakout:progress:old-player'], 'old saves are left in place');
   check(JSON.parse(mem['contribrick:settings']).theme === 'winter', 'newer settings are not overwritten');
   check(/Build more\. Play more\./.test(text()), 'title screen shows tagline');
+  check(app.querySelectorAll('a').some((x) => /apps\.apple\.com\/app\/contribrick\/id6850547613/.test(x.getAttribute('href') || '')), 'title screen links to the iPhone app');
   check(/github\.com\//.test(text()), 'title screen has username field');
   run(1);
 
@@ -195,7 +198,7 @@ const overlayOpen = () => { const o = app.querySelector('.overlay'); return !!o 
   }
   let fetched = '';
   fetchImpl = async (url) => { fetched = url; return { ok: true, status: 200, json: async () => ({ total: {}, contributions: days }) }; };
-  app.querySelector('#user').value = 'mock-user';
+  app.querySelector('#user').value = 'www.github.com/mock-user/repo?tab=x';   // pasted links work too
   app.querySelector('form').dispatch('submit');
   await sleep(1100);
   run(0.5);
@@ -207,6 +210,17 @@ const overlayOpen = () => { const o = app.querySelector('.overlay'); return !!o 
   check(app.querySelectorAll('.qcard').length >= 4, 'quarter cards rendered');
   const locked = app.querySelectorAll('.qcard').filter((c) => c.classList.contains('locked')).length;
   check(locked >= 3, `later quarters and boss start locked (${locked})`);
+  const cards = app.querySelectorAll('.qcard');
+  cards.find((c) => c.classList.contains('locked')).click();
+  check(app.querySelector('.qcard') && !app.querySelector('.game-canvas'), 'clicking a locked card does not start it');
+  check(!cards.some((c) => /Play/.test(c.textContent)), 'level cards do not offer a second Play');
+  cards.find((c) => c.classList.contains('open')).click();
+  check(!app.querySelector('.game-canvas'), 'clicking an open card only selects it');
+  findButton(/^Play ▶/).click();
+  check(!!app.querySelector('.game-canvas'), 'the Play button starts the selected level');
+  fireWin('keydown', { key: 'p' });
+  check(app.querySelector('.panel').getAttribute('aria-label') === 'Paused', 'the pause panel has a name for screen readers');
+  findButton(/Level select/).click();
 
   console.log('error states');
   fetchImpl = async () => ({ ok: false, status: 404, json: async () => ({ error: 'User not found' }) });
@@ -317,6 +331,22 @@ const overlayOpen = () => { const o = app.querySelector('.overlay'); return !!o 
   run(0.5);
   check(GB.state.t > t0, 'P resumes');
 
+  console.log('keyboard');
+  const paddleX = () => GB.state.paddle.x;
+  let x0 = paddleX();
+  fireWin('keydown', { key: 'a', metaKey: true });
+  run(0.3);
+  check(paddleX() === x0, 'browser shortcuts do not move the paddle');
+  fireWin('keydown', { key: 'ArrowLeft' });
+  run(0.1);
+  check(paddleX() < x0, 'arrow keys move the paddle');
+  fireWin('blur');                       // the key is released in another window
+  check(text().includes('PAUSED'), 'losing focus pauses');
+  fireWin('keydown', { key: 'p' });
+  x0 = paddleX();
+  run(0.3);
+  check(paddleX() === x0, 'the paddle is not stuck moving after losing focus');
+
   console.log('full AI run on a fresh level');
   await GB.startDemo('gaearon');
   GB.ai(true);
@@ -324,6 +354,12 @@ const overlayOpen = () => { const o = app.querySelector('.overlay'); return !!o 
   S = GB.state;
   console.log(`  info  ${S.t.toFixed(0)}s simulated: phase=${S.phase} broken=${S.broken}/${S.total} livesLost=${S.livesLost} score=${S.run.score} maxCombo=${S.maxCombo}`);
   check(S.broken / S.total > 0.5, 'AI makes real progress through a level');
+
+  console.log('analytics');
+  const paths = hits.map((u) => new URL(u).searchParams.get('p'));
+  check(hits.length > 0 && hits.every((u) => u.startsWith('https://madhukoseke.goatcounter.com/count?')), `hits go to GoatCounter only (${hits.length})`);
+  check(['/contribrick/', 'level-start', 'level-clear', 'game-over'].every((p) => paths.includes(p)), 'visit, level start, clear and game over are counted');
+  check(!/mock-user|nobody-here|someone|gaearon|rubber-duck/.test(hits.join(' ')), 'usernames are never sent');
 
   console.log(failures ? `\n${failures} FAILED` : '\nall smoke checks passed');
   process.exit(failures ? 1 : 0);

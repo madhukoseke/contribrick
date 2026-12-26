@@ -113,7 +113,7 @@ const UI = (() => {
     Game.stop();
     const input = h('input', {
       id: 'user', name: 'user', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-      maxlength: '39', placeholder: 'username', 'aria-describedby': 'user-error', 'data-autofocus': true,
+      maxlength: '200', placeholder: 'username', 'aria-describedby': 'user-error', 'data-autofocus': true,
       value: prefill || app.login || '',
     });
     const err = h('p', { id: 'user-error', class: 'form-error', role: 'alert' });
@@ -127,7 +127,7 @@ const UI = (() => {
       h('button', { type: 'submit', class: 'btn primary big' }, 'Start ▶'));
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const v = input.value.trim().replace(/^@/, '').replace(/^https?:\/\/github\.com\//i, '').replace(/\/.*$/, '');
+      const v = input.value.trim().replace(/^@/, '').replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, '').replace(/[/?#].*$/, '');
       if (!v) { err.textContent = 'Enter a GitHub username to build your levels.'; input.focus(); return; }
       if (!USERNAME_RE.test(v)) { err.textContent = 'That doesn’t look like a GitHub username.'; input.focus(); return; }
       err.textContent = '';
@@ -170,6 +170,7 @@ const UI = (() => {
       h('p', { class: 'lede' }, 'Your GitHub contribution graph is the brick wall. Busy days are tougher bricks.'),
       form, err, chips,
       h('p', { class: 'demo-line' }, btn('No internet? Play a demo graph', { kind: 'link', onclick: () => startLoad(input.value.trim() || DEMO_LOGIN, true) })),
+      h('p', { class: 'app-line' }, h('a', { href: 'https://apps.apple.com/app/contribrick/id6850547613', target: '_blank', rel: 'noopener' }, 'Get the free iPhone app')),
       h('div', { class: 'title-options' }, swatches, soundToggles(true)),
       h('details', { class: 'token' },
         h('summary', null, 'Use a GitHub token (optional)'),
@@ -178,7 +179,10 @@ const UI = (() => {
       scoreList,
       h('p', { class: 'foot muted' }, IS_TOUCH ? 'Drag to move · tap to launch' : 'Mouse or ← → to move · Space to launch · P to pause · M to mute'),
       h('p', { class: 'foot muted' }, 'A fan project. Not affiliated with or endorsed by GitHub.'),
-      ANALYTICS_ON ? h('p', { class: 'foot muted' }, 'Anonymous, cookie-free visit counts via GoatCounter. Usernames are not sent.') : null);
+      ANALYTICS_ON ? h('p', { class: 'foot muted' }, 'Anonymous, cookie-free visit counts via GoatCounter. Usernames are not sent.') : null,
+      h('p', { class: 'foot foot-links' },
+        h('a', { href: 'privacy.html' }, 'Privacy'),
+        h('a', { href: 'https://github.com/madhukoseke/contribrick', target: '_blank', rel: 'noopener' }, 'Source on GitHub')));
     show('title', node);
     Background.setMode('title', logoSlot);
     requestAnimationFrame(() => Background.relayout());
@@ -326,7 +330,7 @@ const UI = (() => {
           h('p', { class: 'login' }, '@' + model.login),
           h('p', { class: 'badge' }, sourceLabel))),
       h('dl', { class: 'stats' },
-        stat('Total', fmt(st.total), 'contributions'),
+        stat('Total', fmt(st.total), 'all time'),
         stat('Active days', fmt(st.activeDays)),
         stat('Best streak', fmt(st.longest), st.longest === 1 ? 'day' : 'days'),
         st.best ? stat('Best day', fmt(st.best.count), prettyDate(st.best.date, true)) : stat('Best day', '–'),
@@ -350,7 +354,7 @@ const UI = (() => {
     graphWrap.append(graphCanvas, tip);
 
     const GUTTER = 32;
-    const quarters = h('div', { class: 'quarters', style: { paddingLeft: GUTTER + 'px', gridTemplateColumns: Y.graph.spans.map((s) => s + 'fr').join(' ') } },
+    const quarters = h('div', { class: 'quarters', style: { gridTemplateColumns: Y.graph.spans.map((s) => s + 'fr').join(' ') } },
       Y.quarters.map((L) => quarterCard(L)));
     const boss = Y.boss ? bossCard(Y.boss) : null;
 
@@ -362,7 +366,7 @@ const UI = (() => {
         h('div', { class: 'legend-row' },
           h('span', { class: 'muted' }, `${plural(Y.playable.length + (Y.boss ? 1 : 0), 'level')} built from ${Y.year}`),
           legend()),
-        quarters, boss),
+        h('div', { class: 'level-cards', style: { paddingLeft: GUTTER + 'px' } }, quarters, boss)),
       detail);
 
     const node = h('main', { class: 'screen levels-screen' },
@@ -381,15 +385,17 @@ const UI = (() => {
       const b = h('button', { type: 'button', class: `qcard ${s}` + (app.level === L ? ' selected' : ''), 'aria-pressed': String(app.level === L), disabled: s === 'future' || s === 'empty' ? true : null },
         h('span', { class: 'qhead' }, h('span', { class: 'q' }, L.short), L.bricks ? thumb(L) : null),
         h('span', { class: 'range' }, L.range),
-        h('span', { class: 'meta' },
+        cleared ? cardStars(cleared) : h('span', { class: 'meta' },
           s === 'future' ? 'Not yet' :
           s === 'empty' ? 'No contributions' :
           s === 'locked' ? ' Locked' :
-          plural(L.bricks, 'brick')),
-        h('span', { class: 'stars', 'aria-label': cleared ? `${cleared.stars} of 3 stars` : 'Not cleared' }, cleared ? starsText(cleared.stars) : s === 'open' ? '▶ Play' : ''));
+          plural(L.bricks, 'brick')));
       b.addEventListener('click', () => selectLevel(L));
-      b.addEventListener('dblclick', () => { if (levelState(L) !== 'locked') play(L); });
       return b;
+    }
+
+    function cardStars(cleared) {
+      return h('span', { class: 'stars', role: 'img', 'aria-label': `${cleared.stars} of 3 stars` }, starsText(cleared.stars));
     }
 
     function thumb(L) {
@@ -413,15 +419,14 @@ const UI = (() => {
       const s = levelState(L);
       const cleared = P.cleared[L.id];
       const b = h('button', { type: 'button', class: `qcard boss ${s}` + (app.level === L ? ' selected' : ''), 'aria-pressed': String(app.level === L) },
-        h('span', { class: 'q' }, '★ ' + L.title),
+        h('span', { class: 'qhead' }, h('span', { class: 'q' }, '★ ' + L.title), thumb(L)),
         h('span', { class: 'range' }, cap(L.sentence)),
-        h('span', { class: 'meta' }, s === 'locked' ? ' ' + lockReason(model, L, P) : `${plural(L.bricks, 'brick')} · boss level`),
-        h('span', { class: 'stars' }, cleared ? starsText(cleared.stars) : ''));
+        cleared ? cardStars(cleared) : h('span', { class: 'meta' }, s === 'locked' ? ' ' + lockReason(model, L, P) : `${plural(L.bricks, 'brick')} · boss level`));
       b.addEventListener('click', () => selectLevel(L));
-      b.addEventListener('dblclick', () => { if (levelState(L) !== 'locked') play(L); });
       return b;
     }
 
+    // Cards only choose a level. The one Play button is in the detail card below.
     function selectLevel(L) {
       Sound.ui();
       app.level = L;
@@ -484,7 +489,13 @@ const UI = (() => {
       g.font = `16px ${FONT}`;
       g.fillStyle = MUTED;
       g.textAlign = 'left';
-      for (const m of Y.graph.months) g.fillText(m.label, GUTTER + m.col * pitch, 16);
+      let labelEnd = 0;   // on narrow screens, skip month names that would overlap
+      for (const m of Y.graph.months) {
+        const x = GUTTER + m.col * pitch;
+        if (x < labelEnd) continue;
+        g.fillText(m.label, x, 16);
+        labelEnd = x + g.measureText(m.label).width + 6;
+      }
       g.textAlign = 'left';
       g.font = `8px ${FONT}`;
       for (const [r, lab] of [[1, 'Mon'], [3, 'Wed'], [5, 'Fri']]) g.fillText(lab, 0, top + r * pitch + cell / 2 + 3);
@@ -680,8 +691,9 @@ const UI = (() => {
   }
 
   function openOverlay(cls, ...kids) {
+    const label = { pause: 'Paused', clear: 'Level clear', over: 'Game over' }[cls];
     overlay.className = 'overlay ' + cls;
-    overlay.replaceChildren(h('div', { class: 'panel', role: 'dialog', 'aria-modal': 'true' }, ...kids));
+    overlay.replaceChildren(h('div', { class: 'panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': label }, ...kids));
     overlay.hidden = false;
     const f = overlay.querySelector('[data-autofocus]') || overlay.querySelector('button');
     if (f) setTimeout(() => f.focus(), 30);
@@ -821,6 +833,7 @@ const UI = (() => {
   function onKey(ev, down) {
     const tag = (ev.target && ev.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (down && (ev.ctrlKey || ev.metaKey || ev.altKey)) return; // browser shortcuts such as Cmd+D
     const k = ev.key;
     if (down && (k === 'm' || k === 'M')) {
       const on = !(settings.sound || settings.music);
@@ -867,6 +880,8 @@ const UI = (() => {
     window.addEventListener('keydown', unlockAudio, { once: true, capture: true });
     window.addEventListener('keydown', (e) => onKey(e, true));
     window.addEventListener('keyup', (e) => onKey(e, false));
+    // a key released while another window has focus never sends keyup, so let go of both here
+    window.addEventListener('blur', () => { Game.setKey(-1, false); Game.setKey(1, false); });
     window.addEventListener('blur', () => { if (app.screen === 'game' && Game.running && !Game.paused && !Game.ai) togglePause(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && app.screen === 'game' && Game.running && !Game.paused && !Game.ai) togglePause(); });
 
