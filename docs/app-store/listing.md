@@ -130,7 +130,7 @@ GitHub shows a person's work as a grid of colored squares, one for each day. Con
 
 3. HOW TO USE IT
 No account, network connection or sample file is needed to play.
-- First launch: a practice wall opens straight away.
+- First launch: the home screen says hello. Tap Play for a practice wall, or Skip intro to go to the daily board.
 - Controls: slide a thumb to move the paddle and lift it to launch the ball. While the ball is moving and a pull is ready, flick down to pull the ball back.
 - Daily board: tap Play on the home screen. The first try each day is scored. After that, tap Play for fun.
 - High scores, Past boards and First wall open from the home screen.

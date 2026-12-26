@@ -34,6 +34,8 @@ final class AppModel {
     static let shared = AppModel()
 
     private(set) var session: GameSession?
+    /// Nothing played yet, so the home screen says hello instead of showing everything at once.
+    private(set) var isNewPlayer = !UserDefaults.standard.bool(forKey: "hasPlayed")
     /// The screens open on top of the home screen.
     var path: [Route] = []
     let daily: DailyStore
@@ -64,13 +66,13 @@ final class AppModel {
             return
         }
         #endif
-        if UserDefaults.standard.bool(forKey: "hasPlayed") {
-            sound.setMusicQuiet(true)
-        } else {
-            // The very first launch goes straight to a ball. Menus can wait.
-            UserDefaults.standard.set(true, forKey: "hasPlayed")
-            play(.firstWall)
-        }
+        sound.setMusicQuiet(true)
+    }
+
+    /// The welcome is over, whether the player started the first wall or skipped it.
+    func finishWelcome() {
+        UserDefaults.standard.set(true, forKey: "hasPlayed")
+        isNewPlayer = false
     }
 
     func play(_ challenge: Challenge) {
@@ -135,6 +137,18 @@ final class DailyStore {
         if day > 0 { return day }
         #endif
         return max(1, Daily.number(atUnixTime: Date.now.timeIntervalSince1970))
+    }
+
+    /// "Dec 26". Players see dates and never board numbers: "#26" on the first day looks like
+    /// 25 missed ones. Boards change at midnight UTC, so the date is the one in UTC.
+    static func date(of day: Int) -> String {
+        var style = Date.FormatStyle(timeZone: .gmt).month(.abbreviated).day()
+        if today - day >= 365 { style = style.year() }
+        return Date(timeIntervalSince1970: Daily.unixTime(of: day)).formatted(style)
+    }
+
+    static func title(of day: Int) -> String {
+        day == today ? "Today's board" : "Daily board, \(date(of: day))"
     }
 
     func save(_ replay: Replay, day: Int) {

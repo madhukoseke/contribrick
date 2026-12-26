@@ -32,13 +32,19 @@ struct ScoresScreen: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    /// Daily scores are saved as "Daily #26". The date says more.
+    private func name(of entry: HighScores.Entry) -> String {
+        guard entry.wall.hasPrefix("daily-"), let day = Int(entry.wall.dropFirst(6)) else { return entry.name }
+        return "Daily, \(DailyStore.date(of: day))"
+    }
+
     private func row(place: Int, _ entry: HighScores.Entry) -> some View {
         let isFirst = place == 1
         return HStack(spacing: 12) {
             Text("\(place)")
                 .foregroundStyle(Color(isFirst ? Palette.gold : Palette.muted))
                 .frame(width: 32, alignment: .leading)
-            Text(entry.name).lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(Color(Palette.text))
+            Text(name(of: entry)).lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(Color(Palette.text))
             Spacer()
             Text(entry.points, format: .number).foregroundStyle(Color(isFirst ? Palette.gold : Palette.text))
         }
