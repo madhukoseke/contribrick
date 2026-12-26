@@ -1,6 +1,8 @@
 # Releasing the iPhone app
 
-`main` is ready for build 4. Version 1.0 (3) was sent to App Review on December 22, 2026.
+Version 1.0 (3) was released on December 26, 2026. The next upload is build 4, and it needs a higher version than 1.0.
+
+Version 1.0 went to App Review on December 22. Apple asked for more information the same day. The answers and a screen recording went back on December 24 with the same build.
 
 ## Pick the version
 
@@ -49,4 +51,7 @@ Releases are manual: after approval, someone has to click **Release This Version
 
 ## If Apple rejects it
 
-Read the message under **App Review** in App Store Connect. A question, or a problem with the text or screenshots, usually needs a reply or an edit, not a new build. For a code change, upload the next build, attach it on the version page in place of the old one, and submit again.
+Read the message under **App Review** in App Store Connect.
+
+- **A question, or a problem with the text or screenshots:** no new build. Send your answer with **Reply to App Review** first, because replies close once you resubmit. Then edit the version page, click **Update Review**, and click **Resubmit to App Review**. You can edit each item only once before resubmitting, so get everything ready first. [The notes for App Review](app-store/listing.md#notes-for-app-review) hold the answers from last time.
+- **A code change:** upload the next build, attach it on the version page in place of the old one, and submit again.
