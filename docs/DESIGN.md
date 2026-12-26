@@ -124,6 +124,6 @@ On an iPhone 13 Pro with iOS 27.3 it passed on December 22, 2026: 120 fps on ave
 
 If a change alters how games play out:
 
-1. Raise `Rules.version`, so old replays aren't replayed under new rules. Before the first release it stays at 1.
+1. Raise `Rules.version`, so old replays aren't replayed under new rules. Version 1.0 of the app uses 1.
 2. Update the fingerprint in the `everyPlatformAgrees` test.
 3. If daily boards are no longer a fair game of about a minute, add luck for days that are not out yet. The note in `DailyLuck.swift` says how. Leave past days alone.
