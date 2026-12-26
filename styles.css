@@ -132,6 +132,9 @@ body.crt #crt {
 .scores .rank { color: var(--muted); font-family: var(--font-dots); }
 .scores .pts { color: var(--gold); }
 .label { margin: 0; font-size: 16px; font-weight: normal; color: var(--muted); }
+.app-line { margin: 0; }
+.app-line a { display: inline-block; padding: 4px 0; color: var(--accent); text-underline-offset: 4px; }
+.app-line a:hover { color: var(--fg); }
 .foot { margin-top: 8px; }
 .foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; }
 .foot-links a { padding: 4px 0; color: var(--muted); text-underline-offset: 4px; }

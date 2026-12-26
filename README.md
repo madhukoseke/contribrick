@@ -8,6 +8,8 @@ A retro arcade brick breaker where the bricks are your GitHub contribution graph
 
 **▶ Play it now: https://madhukoseke.github.io/contribrick/**
 
+**Get the iPhone app: [Contribrick on the App Store](https://apps.apple.com/app/contribrick/id6850547613)** (free, iOS 26 or later)
+
 The whole game ships as one self-contained HTML file (~170 KB, with CSS, JS and pixel fonts inlined). It has no runtime dependencies.
 
 ## Features
@@ -39,11 +41,11 @@ Deep links:
 - `Contribrick.html?user=torvalds` loads a user straight away
 - `Contribrick.html?user=rubber-duck&demo` uses the offline demo graph
 
-## iPhone app (in progress)
+## iPhone app
 
-A native version is being built in `ios/`, with its own twist: your rest days charge a "pull" that brings the ball back to you. There is a new Daily Board every day, the same wall for everyone, with one scored try and a result to share. Read [the design](docs/DESIGN.md) and [the resources](docs/RESOURCES.md) behind it.
+[Contribrick is on the App Store](https://apps.apple.com/app/contribrick/id6850547613), free, for iPhones with iOS 26 or later. It is a native version, built in `ios/`, with its own twist: your rest days charge a "pull" that brings the ball back to you. There is a new Daily Board every day, the same wall for everyone, with one scored try and a result to share. Read [the design](docs/DESIGN.md) and [the resources](docs/RESOURCES.md) behind it.
 
-Open `ios/Contribrick.xcodeproj` in Xcode 27.2 and run it on an iOS 26 or newer simulator. No Apple account is needed. To run it on your own iPhone, follow the note in `ios/Config/Base.xcconfig`.
+To build it yourself, open `ios/Contribrick.xcodeproj` in Xcode 27.2 and run it on an iOS 26 or newer simulator. No Apple account is needed. To run it on your own iPhone, follow the note in `ios/Config/Base.xcconfig`.
 
 Test the game rules on macOS or Linux:
 

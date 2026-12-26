@@ -185,6 +185,7 @@ const overlayOpen = () => { const o = app.querySelector('.overlay'); return !!o 
   check(!!mem['gitbreakout:progress:old-player'], 'old saves are left in place');
   check(JSON.parse(mem['contribrick:settings']).theme === 'winter', 'newer settings are not overwritten');
   check(/Build more\. Play more\./.test(text()), 'title screen shows tagline');
+  check(app.querySelectorAll('a').some((x) => /apps\.apple\.com\/app\/contribrick\/id6850547613/.test(x.getAttribute('href') || '')), 'title screen links to the iPhone app');
   check(/github\.com\//.test(text()), 'title screen has username field');
   run(1);
 
