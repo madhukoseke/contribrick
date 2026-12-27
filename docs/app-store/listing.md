@@ -137,7 +137,7 @@ NEW IN 1.1
 A clearer home screen, a How to play page, and a picture of the daily result to share. The rules of the game and GitHub sign-in are the same as in 1.0.
 
 1. SCREEN RECORDING
-The attached video was recorded on an iPhone 13 Pro running iOS 27.3.1, with the submitted build. It starts with opening the app and shows playing today's daily board, sharing the result, saving the picture to Photos, My scores, signing in with GitHub, playing a wall made from a contribution graph, and signing out. Two lines on GitHub's page are covered because they showed the developer's IP address.
+The attached video was recorded on an iPhone 13 Pro running iOS 27.3.1, with the submitted build. It starts with opening the app. The day's scored run was already used, so it shows playing today's daily board with Play for fun, then the picture of the scored result, signing in with GitHub, playing a wall made from a contribution graph, and signing out. Two lines on GitHub's page are covered because they showed the developer's IP address.
 
 The app does not create accounts, so there is no registration or account deletion. Signing in with GitHub is optional. Signing out deletes the GitHub token and the contribution graph from the iPhone. Players can also remove Contribrick on GitHub under Settings, Applications. The app has no user-generated content, chat or paid content.
 
