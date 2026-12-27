@@ -67,15 +67,15 @@ Build more. Play more.
 **What's new** (for version 1.1, not in App Store Connect yet)
 
 ```
-A clearer start.
+Share your daily result as a picture.
 
-- A new home screen that shows what the game is at a glance
-- Your first game now leads to the Daily Challenge or your own GitHub graph
-- How to play, on one page
-- First wall is now called Practice
-- Small text on the home screen follows your text size setting
+- Your result is now a card with your stars, score, time and run. Send it to a friend and see if they can beat it. You can still copy it as text.
+- The new home screen puts today's wall and the Play button first.
+- Stuck on a rule? How to play explains everything on one page.
+- Boards now show their date instead of a number.
+- First wall is now called Practice.
 
-Your scores and any game in progress are still there.
+The game plays the same, and your scores and any game in progress are still there.
 ```
 
 ## Details
