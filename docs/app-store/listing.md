@@ -97,9 +97,10 @@ Taken on an iPhone 18 Pro simulator at 1206 by 2622, with the game playing itsel
 2. `2-daily-board.png`
 3. `3-last-bricks.png`
 4. `4-result.png`
-5. `5-past-boards.png`
+5. `5-share-card.png`
+6. `6-past-boards.png`
 
-Version 1.1 changes the home screen, so check which of these still match before it goes to review.
+These are for version 1.1. Numbers 2, 4, 5 and 6 are new, so upload them with it. The store shows the 1.0 set until then.
 
 ## Answers given to Apple
 
