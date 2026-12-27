@@ -199,7 +199,7 @@ private struct ResultOverlay: View {
                 .font(.pixelDots(48))
                 .foregroundStyle(Color(result.stars > 0 ? Theme.phosphor.accent : Palette.rose))
             if case .daily(let day, _) = session.challenge, let score = session.dailyScore {
-                Text("Daily #\(day)").font(.pixel(24)).foregroundStyle(Color(Palette.muted))
+                Text(DailyStore.title(of: day)).font(.pixel(24)).foregroundStyle(Color(Palette.muted))
                 DailyScoreView(score: score) { session.starAppeared($0) }
                 DailyActions(app: app, day: day, score: score).padding(.top, 8)
             } else {

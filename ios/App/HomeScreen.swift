@@ -73,9 +73,26 @@ private struct HomeScreen: View {
                     .accessibilityAddTraits(.isHeader)
                 Text("Build more. Play more.").font(.pixel(16)).foregroundStyle(Color(Palette.muted))
             }
+            if app.isNewPlayer {
+                WelcomeCard(app: app)
+            } else {
+                boards(today: today, now: now)
+            }
+            Link(destination: Self.privacyPolicy) {
+                Text("Privacy policy")
+                    .font(.pixel(16)).underline()
+                    .foregroundStyle(Color(Palette.muted))
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(.rect)
+            }
+        }
+    }
+
+    private func boards(today: Int, now: Date) -> some View {
+        Group {
             TodayCard(app: app, today: today, now: now)
             if case .unfinished = app.daily.log.status(of: today - 1, today: today) {
-                Button("Finish Daily #\(today - 1)") { app.playDaily(today - 1) }
+                Button("Finish yesterday") { app.playDaily(today - 1) }
                     .buttonStyle(ArcadeButton(isPrimary: false))
             }
             Grid(horizontalSpacing: 14, verticalSpacing: 18) {
@@ -95,14 +112,35 @@ private struct HomeScreen: View {
                 }
             }
             .buttonStyle(ArcadeButton(isPrimary: false, isCompact: true))
-            Link(destination: Self.privacyPolicy) {
-                Text("Privacy policy")
-                    .font(.pixel(16)).underline()
-                    .foregroundStyle(Color(Palette.muted))
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(.rect)
-            }
         }
+    }
+}
+
+/// What someone sees right after installing: what this is, and one clear way in.
+private struct WelcomeCard: View {
+    let app: AppModel
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Text("Welcome!").font(.pixel(32)).foregroundStyle(Color(Palette.text))
+                .accessibilityAddTraits(.isHeader)
+            WallPreview(board: .firstWall)
+            Text("Bricks are days of coding.\nBusy days are tougher.")
+                .font(.pixel(16)).lineSpacing(5)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(Color(Palette.muted))
+            Button("Play") {
+                app.finishWelcome()
+                app.play(.firstWall)
+            }
+            .buttonStyle(ArcadeButton(isPrimary: true))
+            Button("Skip intro") { app.finishWelcome() }
+                .buttonStyle(ArcadeButton(isPrimary: false))
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity)
+        .background(.white.opacity(0.04), in: .rect(cornerRadius: 18))
+        .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(.white.opacity(0.08)) }
     }
 }
 
@@ -116,7 +154,7 @@ private struct TodayCard: View {
         let board = Daily.board(today)
         VStack(spacing: 18) {
             VStack(spacing: 6) {
-                Text("Daily #\(today)").font(.pixel(16)).foregroundStyle(Color(Palette.muted))
+                Text("Today's board").font(.pixel(16)).foregroundStyle(Color(Palette.muted))
                 Text(board.name)
                     .font(.pixel(32)).lineLimit(1).minimumScaleFactor(0.5)
                     .foregroundStyle(Color(Palette.text))
@@ -182,7 +220,7 @@ private struct PastBoards: View {
     }
 
     private func tile(day: Int, today: Int) -> some View {
-        WallTile(board: Daily.board(day), number: "#\(day)") {
+        WallTile(board: Daily.board(day), number: DailyStore.date(of: day)) {
             switch app.daily.log.status(of: day, today: today) {
             case .scored(let score):
                 Text(score.points, format: .number).foregroundStyle(Color(Palette.gold))

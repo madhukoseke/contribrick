@@ -12,6 +12,10 @@ Most contribution games treat an empty day as a hole. Here it is a charge.
 - Four tiles fill one **pull**. Flick down to `git pull` the ball back toward your paddle.
 - A dense graph gives you more to break. A sparse one gives you more control. Both are fun, and nobody is punished for taking a weekend.
 
+## The first launch
+
+The home screen says hello and offers one practice wall, with a way to skip it. The Daily Board and everything else appear after that. Version 1.0 opened straight into a game, which left new players wondering where they were.
+
 ## One level, start to finish
 
 1. **Slide to aim, lift to launch.** The thumb can be anywhere on the screen, so it never covers the ball.
@@ -44,7 +48,7 @@ One wall a day, the same for everyone. It changes at midnight UTC, and board 1 w
 - **One scored try.** It starts when the first ball leaves the paddle, so looking is free. Pause, close the app or fall asleep, and it waits for you, even past midnight.
 - **Then play for fun.** After the scored try, and on every older board, you can play as often as you like.
 - **Something to share.** The result is a few lines of text: stars, points, time, and the run drawn like a contribution graph, one square for every five seconds. It shows how your run went and nothing about the wall.
-- **No streak.** Nothing counts the days you missed, and past boards never point them out.
+- **No streak.** Nothing counts the days you missed, and past boards never point them out. The app shows dates, not board numbers, because "#26" on your first day looks like 25 missed ones. Only the shared text has the number, so friends can tell they played the same wall.
 
 ```
 Contribrick Daily #22

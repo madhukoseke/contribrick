@@ -43,7 +43,7 @@ final class GameSession {
     var title: String? {
         switch challenge {
         case .firstWall: nil
-        case .daily(let day, _): "Daily #\(day)\n\(run.game.board.name)"
+        case .daily(let day, _): "\(DailyStore.title(of: day))\n\(run.game.board.name)"
         case .graph(let board): board.name
         }
     }
