@@ -470,7 +470,7 @@ struct DailyScoreView: View {
                     .foregroundStyle(Color(Palette.gold))
                     .accessibilityLabel("\(score.stars) of 3 stars")
             }
-            RunGraph(squares: score.graph)
+            RunGraph(squares: score.graph, side: 22)
             Text("\(score.points.formatted()) in \(Duration.seconds(score.seconds).formatted(.time(pattern: .minuteSecond)))")
                 .font(.pixel(24))
                 .foregroundStyle(Color(Palette.text))
@@ -478,8 +478,9 @@ struct DailyScoreView: View {
     }
 }
 
-private struct RunGraph: View {
+struct RunGraph: View {
     let squares: [RunSquare]
+    let side: CGFloat
 
     var body: some View {
         // A run shorter than one row is centered.
@@ -489,8 +490,8 @@ private struct RunGraph: View {
                 GridRow {
                     ForEach(start..<start + columns, id: \.self) { index in
                         RoundedRectangle(cornerRadius: 4)
-                            .fill(index < squares.count ? Color(color(squares[index])) : .clear)
-                            .frame(width: 22, height: 22)
+                            .fill(index < squares.count ? Color(squares[index].color) : .clear)
+                            .frame(width: side, height: side)
                     }
                 }
             }
@@ -512,16 +513,6 @@ private struct RunGraph: View {
         }
         return names.joined(separator: ", ")
     }
-
-    private func color(_ square: RunSquare) -> UIColor {
-        switch square {
-        case .quiet: .hex(0x232d38)
-        case .bricks: Theme.phosphor.cells[3]
-        case .lost: Palette.rose
-        case .best: Palette.gold
-        case .merged: .hex(0xa78bfa)
-        }
-    }
 }
 
 /// Share the scored try, or play the same wall again for fun.
@@ -529,15 +520,17 @@ struct DailyActions: View {
     let app: AppModel
     let day: Int
     let score: DailyScore
+    @State private var isSharing = false
 
     var body: some View {
         VStack(spacing: 18) {
-            ShareLink(item: score.shareText(day: day)) { Text("Share result") }
+            Button("Share result") { isSharing = true }
                 .buttonStyle(MintButton())
             Button("Play for fun") { app.play(.daily(day: day, isScored: false)) }
                 .buttonStyle(ArcadeButton(isPrimary: false))
         }
         .frame(maxWidth: 360)
+        .sheet(isPresented: $isSharing) { ShareSheet(day: day, score: score) }
     }
 }
 

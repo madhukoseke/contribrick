@@ -256,6 +256,20 @@ struct DailyLogTests {
         ⭐⭐⭐ 12,480 in 1:02
         ⬛🟩🟨🟩🟥🟩🟩
         ⬛🟪
+        https://apps.apple.com/app/contribrick/id6850547613
         """)
+        // This one goes with a picture that already shows the squares.
+        #expect(score.shareMessage(day: 22) == """
+        Contribrick Daily #22
+        ⭐⭐⭐ 12,480 in 1:02. Can you beat it?
+        https://apps.apple.com/app/contribrick/id6850547613
+        """)
+    }
+
+    @Test func aLostRunIsSharedWithoutStars() throws {
+        let json = #"{"stars":0,"points":900,"bricksLeft":1,"seconds":9,"graph":["bricks","lost"]}"#
+        let score = try JSONDecoder().decode(DailyScore.self, from: Data(json.utf8))
+        #expect(score.outcome == "1 brick to go")
+        #expect(score.shareMessage(day: 3).contains("1 brick to go, 900 in 0:09. Can you beat it?"))
     }
 }

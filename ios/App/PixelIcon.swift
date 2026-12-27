@@ -61,6 +61,19 @@ struct PixelIcon: View {
         "...######...",
     ], colors: ["#": Palette.gold])
 
+    static let stopwatch = PixelIcon(rows: [
+        "...####...",
+        "....##....",
+        "..######..",
+        ".##....##.",
+        "##..#...##",
+        "#...#....#",
+        "#...###..#",
+        "##......##",
+        ".##....##.",
+        "..######..",
+    ], colors: ["#": Theme.phosphor.accent])
+
     /// A piece of a contribution graph. GitHub's own mark is not used on purpose.
     static let graph = PixelIcon(rows: [
         "11.33.44",

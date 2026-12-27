@@ -10,6 +10,8 @@
 	<false/>
 	<key>LSSupportsGameMode</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Saves the picture of your result when you choose Save Image.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Contrib.ttf</string>

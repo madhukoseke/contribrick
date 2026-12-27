@@ -75,16 +75,33 @@ public struct DailyScore: Sendable, Equatable, Codable {
         self.graph = graph
     }
 
+    /// The Daily Challenge is only in the app, so shared results lead there and not to the web game.
+    static let link = "https://apps.apple.com/app/contribrick/id6850547613"
+
+    /// "1:02"
+    public var clock: String { "\(seconds / 60):\(seconds % 60 < 10 ? "0" : "")\(seconds % 60)" }
+
+    /// "12,480"
+    public var groupedPoints: String { grouped(points) }
+
+    /// How the run ended, in words.
+    public var outcome: String {
+        stars > 0 ? "Wall cleared" : "\(bricksLeft) \(bricksLeft == 1 ? "brick" : "bricks") to go"
+    }
+
+    /// Goes with the picture of the result.
+    public func shareMessage(day: Int) -> String {
+        let headline = stars > 0 ? String(repeating: "⭐", count: stars) + " " : outcome + ", "
+        return "Contribrick Daily #\(day)\n\(headline)\(groupedPoints) in \(clock). Can you beat it?\n\(Self.link)"
+    }
+
     /// Plain text for any chat. It shows how the run went and nothing about the wall.
     public func shareText(day: Int) -> String {
-        let headline = stars > 0
-            ? String(repeating: "⭐", count: stars)
-            : "\(bricksLeft) \(bricksLeft == 1 ? "brick" : "bricks") to go"
-        let clock = "\(seconds / 60):\(seconds % 60 < 10 ? "0" : "")\(seconds % 60)"
+        let headline = stars > 0 ? String(repeating: "⭐", count: stars) : outcome
         let rows = stride(from: 0, to: graph.count, by: 7).map { start in
             graph[start..<min(start + 7, graph.count)].map(\.emoji).joined()
         }
-        return (["Contribrick Daily #\(day)", "\(headline) \(grouped(points)) in \(clock)"] + rows).joined(separator: "\n")
+        return (["Contribrick Daily #\(day)", "\(headline) \(groupedPoints) in \(clock)"] + rows + [Self.link]).joined(separator: "\n")
     }
 
     /// 12480 becomes "12,480" everywhere, so shared results look the same in every country.
