@@ -45,7 +45,7 @@ PLAY YOUR OWN GRAPH
 Sign in with GitHub, if you like, and every quarter of your contribution graph becomes a wall. It only reads what is already public.
 
 SHARE YOUR RUN
-Your result becomes a small grid of colored squares that shows how the run went, without giving away the wall.
+Your result becomes a picture with your stars, your score and a small grid of colored squares that shows how the run went, without giving away the wall. Send it to a friend and see if they can beat it.
 
 NO CHASING THE LAST BRICK
 When only a few bricks are left, they slide together so one hit can finish the job. A game takes about a minute.

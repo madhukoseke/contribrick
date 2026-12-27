@@ -50,6 +50,18 @@ extension PowerUp {
     }
 }
 
+extension RunSquare {
+    var color: UIColor {
+        switch self {
+        case .quiet: .hex(0x232d38)
+        case .bricks: Theme.phosphor.cells[3]
+        case .lost: Palette.rose
+        case .best: Palette.gold
+        case .merged: .hex(0xa78bfa)
+        }
+    }
+}
+
 extension UIColor {
     static func hex(_ value: UInt32) -> UIColor {
         UIColor(
