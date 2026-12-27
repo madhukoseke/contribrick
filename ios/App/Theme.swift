@@ -21,6 +21,10 @@ enum Palette {
     static let rose = UIColor.hex(0xff5c8a)
     static let text = UIColor.hex(0xe6edf3)
     static let muted = UIColor.hex(0x8b98a5)
+    /// Small text in the system font, which needs more contrast than the pixel font.
+    static let soft = UIColor.hex(0xb3bdcb)
+    static let card = UIColor.hex(0x0e121a)
+    static let tile = UIColor.hex(0x1c2430)
     static let glass = UIColor.hex(0x070b14)
     static let pull = UIColor.hex(0x8fd8ff)
 }

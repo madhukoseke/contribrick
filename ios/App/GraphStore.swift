@@ -24,6 +24,8 @@ final class GraphStore {
     private(set) var step = Step.idle
     private(set) var problem: GitHubClient.Problem?
     private(set) var hasToken: Bool
+    /// The stars earned on this graph's walls.
+    private(set) var progress = GraphProgress()
 
     /// False in builds without a GitHub client ID. See `Config/Base.xcconfig`.
     let isAvailable: Bool
@@ -33,6 +35,7 @@ final class GraphStore {
     @ObservationIgnored private let client: GitHubClient
     @ObservationIgnored private let page = SignInPage()
     @ObservationIgnored private let file = SavedFile<Saved>("graph.json")
+    @ObservationIgnored private let progressFile = SavedFile<GraphProgress>("graph-progress.json")
 
     private static let tokenFlag = "hasGitHubToken"
     private static let refreshAfter: TimeInterval = 3600
@@ -55,6 +58,7 @@ final class GraphStore {
         // The keychain outlives the app. After a reinstall, don't bring an old sign-in back.
         if !hasToken { Keychain.deleteToken() }
         load()
+        loadProgress()
         #if DEBUG
         if let sample { show(sample) }
         #endif
@@ -62,6 +66,13 @@ final class GraphStore {
 
     func retryLoading() {
         if !file.isLoaded { load() }
+        if !progressFile.isLoaded { loadProgress() }
+    }
+
+    func record(stars: Int, wall: String) {
+        guard stars > 0 else { return }
+        progress.record(stars: stars, wall: wall)
+        progressFile.save(progress)
     }
 
     // MARK: Signing in and out
@@ -96,12 +107,14 @@ final class GraphStore {
         step = .idle
     }
 
-    /// Forgets the token and the graph. High scores stay.
+    /// Forgets the token, the graph and its stars. High scores stay.
     func signOut() {
         cancel()
         Keychain.deleteToken()
         setHasToken(false)
         file.delete()
+        progressFile.delete()
+        progress = GraphProgress()
         login = nil
         years = []
         problem = nil
@@ -163,6 +176,10 @@ final class GraphStore {
 
     private func load() {
         if let saved = file.load() { show(saved) }
+    }
+
+    private func loadProgress() {
+        if let saved = progressFile.load() { progress = saved }
     }
 
     private func show(_ saved: Saved) {

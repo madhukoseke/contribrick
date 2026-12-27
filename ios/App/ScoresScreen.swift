@@ -28,12 +28,14 @@ struct ScoresScreen: View {
         }
         .frame(maxWidth: .infinity)
         .background(Color(Palette.glass))
-        .navigationTitle("High scores")
+        .navigationTitle("My scores")
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// Daily scores are saved as "Daily #26". The date says more.
+    /// Daily scores are saved as "Daily #26", and the date says more. The practice wall was called
+    /// "First wall" in version 1.0, and saved scores still say so.
     private func name(of entry: HighScores.Entry) -> String {
+        if entry.wall == Board.firstWall.id { return "Practice" }
         guard entry.wall.hasPrefix("daily-"), let day = Int(entry.wall.dropFirst(6)) else { return entry.name }
         return "Daily, \(DailyStore.date(of: day))"
     }

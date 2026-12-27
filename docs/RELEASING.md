@@ -1,6 +1,6 @@
 # Releasing the iPhone app
 
-Version 1.0 (3) was released on December 26, 2026. The project is set to 1.0.1 (4) for the next upload.
+Version 1.0 (3) was released on December 26, 2026. The project is set to 1.1 (4) for the next upload.
 
 Version 1.0 went to App Review on December 22. Apple asked for more information the same day. The answers and a screen recording went back on December 24 with the same build.
 
@@ -20,6 +20,7 @@ Apple never accepts the same build number twice for a version, even if the first
 
 - [ ] Look at "Before the next build" in [the tech debt list](TECH_DEBT.md).
 - [ ] If games play out differently now, follow "Changing the rules" in [the design](DESIGN.md).
+- [ ] If a screen in the App Store screenshots changed, take them again.
 - [ ] If the app stores or sends anything new, update `privacy.html` first, then the App Privacy answers in App Store Connect.
 - [ ] Merge into `main` with every check green.
 
@@ -42,7 +43,7 @@ This sends that same build to App Store Connect, and refuses if `ios/` differs f
 ## Before you submit
 
 - [ ] Install the build from TestFlight and play a daily board. For an update, install it over the old version and check that your scores are still there.
-- [ ] Open **Your graph**. Sign out and back in if sign-in changed.
+- [ ] Open **Play your GitHub graph**. Sign out and back in if sign-in changed.
 - [ ] If drawing changed, run the speed test. See "Is SpriteKit fast enough?" in [the design](DESIGN.md).
 - [ ] In App Store Connect, attach the build, write "What's New", and compare the text with [the listing](app-store/listing.md).
 - [ ] Click **Add for Review**, then **Submit for Review**.
