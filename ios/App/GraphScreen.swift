@@ -22,7 +22,7 @@ struct GraphScreen: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .background(Color(Palette.glass))
-        .navigationTitle(store.login.map { "@\($0)" } ?? "Your graph")
+        .navigationTitle(store.login.map { "@\($0)" } ?? "Your GitHub graph")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if store.login != nil || store.hasToken {
@@ -69,11 +69,11 @@ struct GraphScreen: View {
 
     private var signInCard: some View {
         VStack(spacing: 24) {
-            Text("Play your own graph")
+            Text("Play your GitHub graph")
                 .font(.pixel(32)).lineLimit(1).minimumScaleFactor(0.5)
                 .foregroundStyle(Color(Palette.text))
                 .accessibilityAddTraits(.isHeader)
-            note("Sign in with GitHub, and every quarter of your contribution graph becomes a wall.")
+            note("Sign in with GitHub to turn your public contributions into playable walls. Busier days make tougher bricks.")
             Button("Sign in") { store.signIn() }.buttonStyle(ArcadeButton(isPrimary: true))
             note("Contribrick can only read what GitHub shows publicly. It can't change anything.")
         }

@@ -29,6 +29,7 @@ final class GameSession {
     private(set) var bricksLeft = 0
     private(set) var isWaitingToLaunch = true
     private(set) var showsPullHint = false
+    private(set) var showsSteerHint = false
     private(set) var hasLaunched = false
     private(set) var result: Game.Result?
     private(set) var isNewBest = false
@@ -39,10 +40,12 @@ final class GameSession {
     private(set) var dailyScore: DailyScore?
 
     let challenge: Challenge
+    /// The very first game on this iPhone. It ends once a result was shown.
+    private(set) var isIntro: Bool
     var isScored: Bool { challenge.isScored }
     var title: String? {
         switch challenge {
-        case .firstWall: nil
+        case .firstWall: "Practice"
         case .daily(let day, _): "\(DailyStore.title(of: day))\n\(run.game.board.name)"
         case .graph(let board): board.name
         }
@@ -54,6 +57,7 @@ final class GameSession {
     @ObservationIgnored private let haptics: Haptics
     @ObservationIgnored private let daily: DailyStore
     @ObservationIgnored private let scores: ScoreStore
+    @ObservationIgnored private let graph: GraphStore
 
     @ObservationIgnored private var lastTime: TimeInterval?
     @ObservationIgnored private var backlog = 0.0
@@ -66,6 +70,8 @@ final class GameSession {
     /// Lifting to launch must not count as lifting to pause.
     @ObservationIgnored private var pausesOnLift = false
     @ObservationIgnored private var liftedFor = 0.0
+    /// When the first ball left the paddle.
+    @ObservationIgnored private var launchTick = 0
     @ObservationIgnored private var hasPulled = UserDefaults.standard.bool(forKey: "hasPulled")
 
     #if DEBUG
@@ -78,10 +84,15 @@ final class GameSession {
     private static let liftSlowdownAfter = 0.12
     private static let liftPauseAfter = 0.6
 
-    init(challenge: Challenge, daily: DailyStore, scores: ScoreStore, sound: SoundPlayer, haptics: Haptics) {
+    init(
+        challenge: Challenge, isIntro: Bool,
+        daily: DailyStore, scores: ScoreStore, graph: GraphStore, sound: SoundPlayer, haptics: Haptics
+    ) {
         self.challenge = challenge
+        self.isIntro = isIntro
         self.daily = daily
         self.scores = scores
+        self.graph = graph
         self.sound = sound
         self.haptics = haptics
         let saved = Self.savedTry(challenge, daily.log)
@@ -125,6 +136,8 @@ final class GameSession {
     func restart() {
         // A scored try happens once.
         guard !isScored else { return }
+        // Starting over from the pause screen is still the first game.
+        if result != nil { isIntro = false }
         run = challenge.newRun()
         gameNumber += 1
         paddleGoal = Rules.width / 2
@@ -259,6 +272,8 @@ final class GameSession {
         set(\.isWaitingToLaunch, game.hasStuckBall)
         set(\.showsPullHint, !hasPulled && game.pulls >= 1 && game.phase == .playing
             && !game.hasStuckBall && (5.0...13).contains(Double(game.tick) * Rules.step))
+        set(\.showsSteerHint, isIntro && game.phase == .playing && !game.hasStuckBall
+            && Double(game.tick - launchTick) * Rules.step < 3 && game.livesLost == 0)
         if game.isFinished, stage != .finished { finish(game) }
     }
 
@@ -285,6 +300,7 @@ final class GameSession {
                 daily.practiced(day: day, points: result.total)
             }
         }
+        if case .graph = challenge { graph.record(stars: result.stars, wall: board.id) }
         place = scores.record(result.total, wall: board.id, name: name)
         best = max(previousBest, result.total)
         isNewBest = result.total > previousBest
@@ -304,7 +320,10 @@ final class GameSession {
         switch event {
         case .launched:
             // From here on the scored try is used, even if the app is closed.
-            if !hasLaunched { saveTry() }
+            if !hasLaunched {
+                saveTry()
+                launchTick = run.game.tick
+            }
             hasLaunched = true
             sound.play(.launch)
             haptics.play(.tap)

@@ -61,7 +61,8 @@ final class AppModel {
             } else if path == [.graph], let wall = graph.years.first?.walls.first {
                 play(.graph(wall))
             } else {
-                play(.firstWall)
+                // Add `-intro` for the result of the very first game.
+                play(.firstWall, isIntro: arguments.contains("-intro"))
             }
             return
         }
@@ -75,9 +76,13 @@ final class AppModel {
         isNewPlayer = false
     }
 
-    func play(_ challenge: Challenge) {
+    /// `isIntro` marks the very first game, which ends by showing what else there is.
+    func play(_ challenge: Challenge, isIntro: Bool = false) {
         sound.setMusicQuiet(false)
-        session = GameSession(challenge: challenge, daily: daily, scores: scores, sound: sound, haptics: haptics)
+        session = GameSession(
+            challenge: challenge, isIntro: isIntro,
+            daily: daily, scores: scores, graph: graph, sound: sound, haptics: haptics
+        )
     }
 
     /// Plays a day's board, scored if that try is still there to use.

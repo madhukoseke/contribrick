@@ -16,7 +16,7 @@ Impact, risk and effort go from 1 (low) to 5 (high). Priority is (impact + risk)
 | 8 | Abandoned daily tries are kept forever | Rules | 2 | 3 | 2 | 20 | Next update |
 | 9 | Checked daily luck ends in 2029 | Rules | 1 | 2 | 1 | 15 | By mid-2029 |
 | 11 | A failed token renewal signs the player out | App | 2 | 2 | 3 | 12 | Later |
-| 12 | Text doesn't grow, and some motion can't be reduced | App | 3 | 3 | 4 | 12 | Later |
+| 12 | Most text doesn't grow, and some motion can't be reduced | App | 3 | 3 | 4 | 12 | Later |
 | 13 | The web game depends on one outside service | Web | 2 | 4 | 4 | 12 | Later |
 | 14 | The web test never opens a browser | Web | 2 | 2 | 3 | 12 | Later |
 | 15 | Sound can stay off after iOS resets audio | App | 1 | 2 | 2 | 12 | Later |
@@ -49,7 +49,7 @@ Impact, risk and effort go from 1 (low) to 5 (high). Priority is (impact + risk)
 
 **11. A failed token renewal signs the player out.** GitHub's renewal token works once. If the reply gets lost, or the keychain can't save it, the player has to sign in again. Their walls and scores stay. Renewal is tested against made-up replies only.
 
-**12. Text doesn't grow, and some motion can't be reduced.** The pixel fonts use fixed sizes, so the iPhone's text size setting does nothing. The playfield respects Reduce Motion, but the stars on the result screen don't. The app is also in English only.
+**12. Most text doesn't grow, and some motion can't be reduced.** Small text on Home and in How to play grows with the iPhone's text size setting. The pixel fonts, which every other screen uses, don't. The playfield respects Reduce Motion, but the stars on the result screen don't. The app is also in English only.
 
 **13. The web game depends on one outside service.** `github-contributions-api.jogruber.de` reads GitHub for us. If it goes away, players need their own GitHub token or the demo graph. The iPhone app doesn't use it.
 

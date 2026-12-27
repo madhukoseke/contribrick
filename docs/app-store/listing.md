@@ -64,7 +64,19 @@ GOOD COMPANY
 Build more. Play more.
 ```
 
-**What's new:** not needed for a first version.
+**What's new** (for version 1.1, not in App Store Connect yet)
+
+```
+A clearer start.
+
+- A new home screen that shows what the game is at a glance
+- Your first game now leads to the Daily Challenge or your own GitHub graph
+- How to play, on one page
+- First wall is now called Practice
+- Small text on the home screen follows your text size setting
+
+Your scores and any game in progress are still there.
+```
 
 ## Details
 
@@ -86,6 +98,8 @@ Taken on an iPhone 18 Pro simulator at 1206 by 2622, with the game playing itsel
 3. `3-last-bricks.png`
 4. `4-result.png`
 5. `5-past-boards.png`
+
+Version 1.1 changes the home screen, so check which of these still match before it goes to review.
 
 ## Answers given to Apple
 
@@ -132,9 +146,9 @@ GitHub shows a person's work as a grid of colored squares, one for each day. Con
 No account, network connection or sample file is needed to play.
 - First launch: the home screen says hello. Tap Play for a practice wall, or Skip intro to go to the daily board.
 - Controls: slide a thumb to move the paddle and lift it to launch the ball. While the ball is moving and a pull is ready, flick down to pull the ball back.
-- Daily board: tap Play on the home screen. The first try each day is scored. After that, tap Play for fun.
-- High scores, Past boards and First wall open from the home screen.
-- Your graph (optional): tap Your graph, Sign in, then Open GitHub. Paste the code, which the app has already copied, and approve. Each quarter of the graph becomes a wall. Tap one to play. To sign out, tap the "..." button at the top right, then Sign out.
+- Daily Challenge: tap Play on the home screen. The first run each day is scored. After that, tap Play for fun.
+- Practice, Past boards, My scores and How to play open from the home screen.
+- GitHub graph (optional): tap Play your GitHub graph, Sign in, then Open GitHub. Paste the code, which the app has already copied, and approve. Each quarter of the graph becomes a wall. Tap one to play. To sign out, tap the "..." button at the top right, then Sign out.
 
 Any GitHub account works. We can't supply a demo login because GitHub's terms do not allow one login to be shared by several people. An account with little activity may show "Not enough green for a wall yet", so the video shows this feature from start to finish.
 

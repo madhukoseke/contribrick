@@ -17,20 +17,26 @@ struct GameScreen: View {
             )
             ZStack(alignment: .topLeading) {
                 FieldView(session: session, layout: layout)
-                HUD(session: session)
+                HUD(session: session, app: app)
                     .frame(width: layout.field.width, height: FieldLayout.hudHeight)
                     .offset(x: layout.field.minX, y: layout.field.minY - FieldLayout.hudHeight)
                 Hint(session: session)
                     // Grows upward, so a title never pushes the hint onto the paddle.
-                    .frame(width: layout.field.width, height: 160, alignment: .bottom)
-                    .offset(x: layout.field.minX, y: layout.field.minY + layout.field.height * 0.78 - 160)
+                    .frame(width: layout.field.width, height: 240, alignment: .bottom)
+                    .offset(x: layout.field.minX, y: layout.field.minY + layout.field.height * 0.78 - 240)
                     .allowsHitTesting(false)
                 if session.stage == .paused {
                     PausedOverlay(session: session, app: app).transition(.opacity.animation(.easeOut(duration: 0.15)))
                 }
                 if session.stage == .finished, let result = session.result {
-                    ResultOverlay(session: session, app: app, result: result)
-                        .transition(.opacity.animation(.easeOut(duration: 0.25)))
+                    Group {
+                        if session.isIntro {
+                            IntroResultOverlay(session: session, app: app, result: result)
+                        } else {
+                            ResultOverlay(session: session, app: app, result: result)
+                        }
+                    }
+                    .transition(.opacity.animation(.easeOut(duration: 0.25)))
                 }
             }
             .ignoresSafeArea()
@@ -56,19 +62,24 @@ struct GameScreen: View {
 
 private struct HUD: View {
     let session: GameSession
+    let app: AppModel
 
     var body: some View {
         VStack(spacing: 6) {
             HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(session.score, format: .number)
-                        .font(.pixelDots(24))
-                        .foregroundStyle(Color(Theme.phosphor.accent.lighter(0.4)))
-                    Text(session.multiplier > 1 ? "×\(session.multiplier) combo" : "Score")
-                        .font(.pixel(16))
-                        .foregroundStyle(Color(session.multiplier > 1 ? Palette.gold : Palette.muted))
+                if session.isIntro, !session.hasLaunched {
+                    // A new player should see the way out. The score is still zero.
+                    Button { app.goHome() } label: {
+                        Text("Home").font(.pixel(16)).foregroundStyle(Color(Palette.text))
+                            .padding(.horizontal, 12)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .background(Color(Palette.tile), in: .rect(cornerRadius: 10))
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    score
                 }
-                .accessibilityElement(children: .combine)
                 Spacer()
                 HStack(spacing: 5) {
                     ForEach(0..<min(session.lives, Rules.maxLives), id: \.self) { _ in
@@ -98,6 +109,18 @@ private struct HUD: View {
             .accessibilityHidden(true)
         }
         .padding(.horizontal, 14)
+    }
+
+    private var score: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(session.score, format: .number)
+                .font(.pixelDots(24))
+                .foregroundStyle(Color(Theme.phosphor.accent.lighter(0.4)))
+            Text(session.multiplier > 1 ? "×\(session.multiplier) combo" : "Score")
+                .font(.pixel(16))
+                .foregroundStyle(Color(session.multiplier > 1 ? Palette.gold : Palette.muted))
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -138,7 +161,12 @@ private struct Hint: View {
                         Text(title).foregroundStyle(Color(Theme.phosphor.accent))
                     }
                     Text("Slide to aim\nLift to launch")
+                    if !session.hasLaunched, let note {
+                        Text(note).font(.pixel(16)).foregroundStyle(Color(Palette.muted))
+                    }
                 }
+            } else if session.stage == .playing, session.showsSteerHint {
+                Text("Slide to move\nthe paddle")
             } else if session.stage == .playing, session.showsPullHint {
                 Text("Flick down\nto pull the ball back")
             }
@@ -148,6 +176,11 @@ private struct Hint: View {
         .multilineTextAlignment(.center)
         .foregroundStyle(Color(Palette.text))
         .shadow(color: .black, radius: 6)
+    }
+
+    private var note: String? {
+        if session.isScored { return "Your scored run starts\nwhen you launch" }
+        return session.isIntro ? "Your daily try is safe" : nil
     }
 }
 
@@ -204,7 +237,7 @@ private struct ResultOverlay: View {
                 DailyActions(app: app, day: day, score: score).padding(.top, 8)
             } else {
                 points
-                Button("One more go") { session.restart() }
+                Button(session.challenge == .firstWall ? "Practice again" : "One more go") { session.restart() }
                     .buttonStyle(ArcadeButton(isPrimary: true))
                     .padding(.top, 8)
             }
@@ -263,6 +296,81 @@ private struct ResultOverlay: View {
     }
 }
 
+/// Shown once, after the very first game: how it went, and the two things worth coming back for.
+private struct IntroResultOverlay: View {
+    let session: GameSession
+    let app: AppModel
+    let result: Game.Result
+
+    private var won: Bool { result.stars > 0 }
+
+    var body: some View {
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: 28) {
+                    outcome
+                    choices
+                    VStack(spacing: 16) {
+                        Button("Practice again") { session.restart() }
+                        Button("Home") { app.goHome() }
+                    }
+                    .buttonStyle(ArcadeButton(isPrimary: false, isCompact: true))
+                }
+                .padding(24)
+                .frame(maxWidth: 440)
+                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        // The game screen draws under the status bar and the home indicator. This must not.
+        .safeAreaPadding(.vertical, 44)
+        .background(.black.opacity(0.8))
+        .accessibilityAddTraits(.isModal)
+    }
+
+    private var outcome: some View {
+        VStack(spacing: 14) {
+            Text(won ? "Wall cleared!" : "Practice over")
+                .font(.pixelDots(40)).lineLimit(1).minimumScaleFactor(0.5)
+                .foregroundStyle(Color(won ? Theme.phosphor.accent : Palette.text))
+                .accessibilityAddTraits(.isHeader)
+            if won {
+                StarRow(stars: result.stars) { session.starAppeared($0) }
+            } else {
+                Text("\(session.bricksLeft) \(session.bricksLeft == 1 ? "brick" : "bricks") to go")
+                    .font(.pixel(24)).foregroundStyle(Color(Palette.text))
+            }
+            Text("\(result.total.formatted()) points").font(.pixel(24)).foregroundStyle(Color(Palette.text))
+            if session.isNewBest {
+                Text(session.place == 1 ? "New high score!" : "New best!")
+                    .font(.pixel(16)).foregroundStyle(Color(Palette.gold))
+            }
+        }
+    }
+
+    private var choices: some View {
+        let today = DailyStore.today
+        return VStack(spacing: 14) {
+            Text("What do you want to play next?")
+                .font(.headline).foregroundStyle(Color(Palette.text))
+                .multilineTextAlignment(.center)
+            Button { app.playDaily(DailyStore.today) } label: {
+                Text("Daily Challenge")
+            }
+            .buttonStyle(MintButton())
+            .accessibilityLabel(app.daily.log.status(of: today, today: today).action)
+            caption("One scored run a day. No sign-in needed.")
+            if app.graph.isAvailable {
+                GraphRow(app: app) { app.goHome(to: .graph) }.padding(.top, 8)
+            }
+        }
+    }
+
+    private func caption(_ text: String) -> some View {
+        Text(text).font(.subheadline).foregroundStyle(Color(Palette.soft)).multilineTextAlignment(.center)
+    }
+}
+
 /// The stars land one at a time.
 struct StarRow: View {
     let stars: Int
@@ -311,3 +419,22 @@ struct ArcadeButton: ButtonStyle {
     }
 }
 
+
+/// The one thing to do next. Dark on mint, so nothing else on the screen looks like it.
+struct MintButton: ButtonStyle {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.pixel(typeSize.isAccessibilitySize ? 32 : 24))
+            .lineLimit(1).minimumScaleFactor(0.5)
+            .foregroundStyle(Color(Palette.glass))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(Color(Theme.phosphor.accent), in: .rect(cornerRadius: 12))
+            .contentShape(.rect)
+            .offset(y: configuration.isPressed ? 3 : 0)
+            .background(Color(Theme.phosphor.cells[2]), in: .rect(cornerRadius: 12).offset(y: 5))
+    }
+}

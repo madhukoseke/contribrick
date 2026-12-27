@@ -12,9 +12,16 @@ Most contribution games treat an empty day as a hole. Here it is a charge.
 - Four tiles fill one **pull**. Flick down to `git pull` the ball back toward your paddle.
 - A dense graph gives you more to break. A sparse one gives you more control. Both are fun, and nobody is punished for taking a weekend.
 
-## The first launch
+## The first minute
 
-The home screen says hello and offers one practice wall, with a way to skip it. The Daily Board and everything else appear after that. Version 1.0 opened straight into a game, which left new players wondering where they were.
+- **The first launch says hello** and offers one practice wall, with a way to skip it. Everything else appears after that. Version 1.0 opened straight into a game, which left new players wondering where they were.
+- **The first game says the daily try is safe,** and **Home** is in plain sight until the ball leaves.
+- **The first result offers what comes next:** the Daily Challenge, or your GitHub graph. It shows once.
+- **Home explains itself.** A paddle and a ball under the day's wall say what kind of game this is. The drawing holds still with Reduce Motion, in Low Power Mode and behind other screens.
+- **One mint button.** It is always the next thing to play or share.
+- **How to play** holds the rules on one page. There is no tour.
+
+Pixel fonts are for titles and buttons, at multiples of 8. Smaller text on Home uses the system font and grows with the iPhone's text size.
 
 ## One level, start to finish
 
@@ -82,7 +89,9 @@ Each token works for eight hours. After that the app swaps it for a new one by i
 
 The app is registered on GitHub with the client ID in `ios/Config/Base.xcconfig`. The ID is public. Without one, the app hides everything about GitHub.
 
-## High scores
+From version 1.1, the app keeps the most stars earned on each of these walls in a file of its own. Older scores have points but no stars, because points alone don't prove a wall was cleared. Signing out deletes the stars.
+
+## My scores
 
 Your ten best games, on any wall, plus your best on each one. They are only ever yours, and they never leave the phone.
 
