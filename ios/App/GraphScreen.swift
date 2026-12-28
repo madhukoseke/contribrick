@@ -136,9 +136,9 @@ struct GraphScreen: View {
         }
     }
 
-    private func note(_ text: String, color: UIColor = Palette.muted) -> some View {
+    private func note(_ text: String, color: UIColor = Palette.soft) -> some View {
         Text(text)
-            .font(.pixel(16)).lineSpacing(5)
+            .font(.callout)
             .multilineTextAlignment(.center)
             .foregroundStyle(Color(color))
     }

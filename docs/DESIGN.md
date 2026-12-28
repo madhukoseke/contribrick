@@ -52,7 +52,7 @@ The first idea was a tap. But lifting your thumb already means "launch" or "paus
 
 One wall a day, the same for everyone. It changes at midnight UTC, and board 1 was 1 December 2026.
 
-- **One scored try.** It starts when the first ball leaves the paddle, so looking is free. Pause, close the app or fall asleep, and it waits for you, even past midnight.
+- **One scored try.** It starts when the first ball leaves the paddle, so looking is free. Pause, close the app or fall asleep, and it waits for you, even past midnight. After about a week, the app lets go of a try nobody came back to.
 - **Then play for fun.** After the scored try, and on every older board, you can play as often as you like.
 - **Something to share.** The result is a picture that makes sense to someone who has never seen the game: date, stars, points, time, and the run drawn like a contribution graph, one square for every five seconds. Stars or a broken heart show how it ended from across the room, and a paddle, a ball and some bricks show what kind of game it is. Those bricks are not the day's wall. A short message with the App Store link goes with it. **Copy text** gives the same run in emoji, for chats where text works better. Both show how your run went and nothing about the wall. The picture is made on the phone.
 - **No streak.** Nothing counts the days you missed, and past boards never point them out. The app shows dates, not board numbers, because "#26" on your first day looks like 25 missed ones. Only the shared message and text have the number, so friends can tell they played the same wall.

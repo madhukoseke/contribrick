@@ -376,16 +376,17 @@ struct StarRow: View {
     let stars: Int
     let onAppear: (Int) -> Void
     @State private var shown = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 14) {
             ForEach(1...3, id: \.self) { star in
                 Text("★").font(.pixel(48))
                     .foregroundStyle(Color(star <= shown ? Palette.gold : .hex(0x2a3342)))
-                    .scaleEffect(star <= shown ? 1 : 0.8)
+                    .scaleEffect(star <= shown || reduceMotion ? 1 : 0.8)
             }
         }
-        .animation(.spring(duration: 0.25, bounce: 0.6), value: shown)
+        .animation(reduceMotion ? nil : .spring(duration: 0.25, bounce: 0.6), value: shown)
         .accessibilityElement()
         .accessibilityLabel("\(stars) of 3 stars")
         .task {

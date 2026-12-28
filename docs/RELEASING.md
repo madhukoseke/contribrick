@@ -1,6 +1,6 @@
 # Releasing the iPhone app
 
-Version 1.1 (4) was released on December 27, 2026, the day it was submitted. The project is still set to 1.1 (4), so raise both numbers before the next upload.
+Version 1.1 (4) was released on December 27, 2026, the day it was submitted. The project is now set to 1.2 (5), which has not been uploaded.
 
 Version 1.0 (3) was released on December 26. It went to App Review on December 22, and Apple asked for more information the same day. The answers and a screen recording went back on December 24 with the same build.
 

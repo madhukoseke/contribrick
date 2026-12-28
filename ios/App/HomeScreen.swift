@@ -375,7 +375,7 @@ private struct PastBoards: View {
             case .scored(let score):
                 Text(score.points, format: .number).foregroundStyle(Color(Palette.gold))
             case .unfinished:
-                Text("Carry on").foregroundStyle(Color(Theme.phosphor.accent))
+                Text("Resume").foregroundStyle(Color(Theme.phosphor.accent))
             case .ready, .open:
                 let best = app.daily.log.best(on: day)
                 if best > 0 { Text(best, format: .number).foregroundStyle(Color(Palette.text)) }

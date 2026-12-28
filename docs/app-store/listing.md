@@ -64,7 +64,20 @@ GOOD COMPANY
 Build more. Play more.
 ```
 
-**What's new** (for version 1.1)
+**What's new** (draft for version 1.2, build 5)
+
+```
+A small update that tidies things up.
+
+- Easier to read: the GitHub screen now uses clearer text that follows your text size setting.
+- Need help? How to play now has a link to report a problem, and shows your app version.
+- With Reduce Motion on, the stars on the result screen no longer bounce.
+- Unfinished daily runs are now kept for about a week, which keeps saving quick.
+
+The game plays the same, and your scores are still there.
+```
+
+**What's new** (for version 1.1, live now. Apple doesn't allow edits to this after release)
 
 ```
 Share your daily result as a picture.

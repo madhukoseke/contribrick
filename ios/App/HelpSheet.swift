@@ -6,6 +6,9 @@ struct HelpSheet: View {
     let app: AppModel
     @Environment(\.dismiss) private var dismiss
 
+    /// The same page as the Support URL on the App Store.
+    private static let support = URL(string: "https://github.com/madhukoseke/contribrick/issues")!
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -25,6 +28,7 @@ struct HelpSheet: View {
                     }
                     .buttonStyle(MintButton())
                     .padding(.vertical, 8)
+                    about
                 }
                 .padding(20)
                 .frame(maxWidth: 440)
@@ -38,6 +42,26 @@ struct HelpSheet: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    /// Which build this is, for anyone reporting a problem.
+    private var about: some View {
+        VStack(spacing: 0) {
+            Link(destination: Self.support) {
+                Text("Report a problem")
+                    .foregroundStyle(Color(Theme.phosphor.accent))
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(.rect)
+            }
+            Text("Version \(info("CFBundleShortVersionString")) (\(info("CFBundleVersion")))")
+                .foregroundStyle(Color(Palette.soft))
+        }
+        .font(.subheadline)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func info(_ key: String) -> String {
+        Bundle.main.object(forInfoDictionaryKey: key) as? String ?? "?"
     }
 
     /// Every kind of tile, with the hits it takes.

@@ -11,12 +11,10 @@ Impact, risk and effort go from 1 (low) to 5 (high). Priority is (impact + risk)
 | 3 | Not tried on an iPhone Duo or a 60 Hz iPhone | App | 3 | 4 | 2 | 28 | Before the next build |
 | 4 | Broken code can be merged into `main` | GitHub | 2 | 3 | 1 | 25 | Any time |
 | 5 | CI needs two scarce Mac runners | CI | 3 | 2 | 1 | 25 | Next update |
-| 6 | The app doesn't show its version or a support link | App | 3 | 2 | 1 | 25 | Next update |
 | 7 | The app itself has no tests | App | 4 | 4 | 3 | 24 | Start with the next update |
-| 8 | Abandoned daily tries are kept forever | Rules | 2 | 3 | 2 | 20 | Next update |
 | 9 | Checked daily luck ends in 2029 | Rules | 1 | 2 | 1 | 15 | By mid-2029 |
 | 11 | A failed token renewal signs the player out | App | 2 | 2 | 3 | 12 | Later |
-| 12 | Most text doesn't grow, and some motion can't be reduced | App | 3 | 3 | 4 | 12 | Later |
+| 12 | Most text doesn't grow with the text size setting | App | 3 | 3 | 4 | 12 | Later |
 | 13 | The web game depends on one outside service | Web | 2 | 4 | 4 | 12 | Later |
 | 14 | The web test never opens a browser | Web | 2 | 2 | 3 | 12 | Later |
 | 15 | Sound can stay off after iOS resets audio | App | 1 | 2 | 2 | 12 | Later |
@@ -37,11 +35,7 @@ Impact, risk and effort go from 1 (low) to 5 (high). Priority is (impact + risk)
 
 **5. CI needs two scarce Mac runners.** `rules-macos` and `app` each wait for their own. On December 22, one run failed because GitHub never found a Mac for it. Run both steps in one job.
 
-**6. The app doesn't show its version or a support link.** Bug reports arrive as GitHub issues, and nobody can tell which build they are about. Put both next to the privacy link on the home screen.
-
 **7. The app itself has no tests.** The rules and the GitHub client are well covered. Everything in `ios/App/` is checked by hand. Start with the parts that can lose something: `SavedFile`, then `GraphStore` signing in and out, then `GameSession` saving a scored try.
-
-**8. Abandoned daily tries are kept forever.** `DailyLog.unfinished` drops a try only when it is finished, and the whole file is written again whenever a scored try starts, pauses, loses a ball or ends. On a Mac, 30 abandoned tries of 40 seconds each came to 1.7 MB and 56 ms per save. At 120 Hz, a frame has 8 ms. Drop tries older than a few days, and any made under old rules.
 
 ## Later
 
@@ -49,7 +43,7 @@ Impact, risk and effort go from 1 (low) to 5 (high). Priority is (impact + risk)
 
 **11. A failed token renewal signs the player out.** GitHub's renewal token works once. If the reply gets lost, or the keychain can't save it, the player has to sign in again. Their walls and scores stay. Renewal is tested against made-up replies only.
 
-**12. Most text doesn't grow, and some motion can't be reduced.** Small text on Home and in How to play grows with the iPhone's text size setting. The pixel fonts, which every other screen uses, don't. The playfield respects Reduce Motion, but the stars on the result screen don't. The app is also in English only.
+**12. Most text doesn't grow with the text size setting.** Small text on Home, in How to play and on the GitHub screen grows with the iPhone's text size setting. The pixel fonts, used everywhere else, don't. The playfield respects Reduce Motion, and so do the stars on the result screen. The app is also in English only.
 
 **13. The web game depends on one outside service.** `github-contributions-api.jogruber.de` reads GitHub for us. If it goes away, players need their own GitHub token or the demo graph. The iPhone app doesn't use it.
 
