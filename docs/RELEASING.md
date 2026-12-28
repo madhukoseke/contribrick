@@ -1,6 +1,6 @@
 # Releasing the iPhone app
 
-Version 1.1 (4) was released on December 27, 2026, the day it was submitted. The project is now set to 1.2 (5), which has not been uploaded.
+Version 1.1 (4) was released on December 27, 2026, the day it was submitted. Version 1.2 (5) was uploaded on December 28 and has not been submitted yet. The project is still set to 1.2 (5), so raise the build number before another upload.
 
 Version 1.0 (3) was released on December 26. It went to App Review on December 22, and Apple asked for more information the same day. The answers and a screen recording went back on December 24 with the same build.
 
@@ -10,7 +10,7 @@ Both numbers are in `ios/Contribrick.xcodeproj`, once for Debug and once for Rel
 
 | What happened | Version (`MARKETING_VERSION`) | Build (`CURRENT_PROJECT_VERSION`) |
 |---|---|---|
-| Apple approved 1.1 | 1.1.1 for fixes, 1.2 for something new | 5 |
+| Apple approved 1.2 | 1.2.1 for fixes, 1.3 for something new | 6 |
 | Apple rejected a version and it needs a code change | Keep it | One more than the last upload |
 | Any upload after that | Higher than the approved one | One more than the last upload |
 
@@ -38,7 +38,7 @@ It runs the tests, builds and signs the app, and checks the result. It uploads n
 ios/release.sh upload
 ```
 
-This sends that same build to App Store Connect, and refuses if `ios/` differs from `main`. Processing took 8 to 18 minutes for build 3. After that, the "Internal" TestFlight group gets it automatically.
+This sends that same build to App Store Connect, and refuses if `ios/` differs from `main`. If it fails with "Failed to Use Accounts", sign in to your Apple account again in Xcode's settings and run it again. There is no need to rebuild. Processing took 8 to 18 minutes for build 3. After that, the "Internal" TestFlight group gets it automatically.
 
 ## Before you submit
 
