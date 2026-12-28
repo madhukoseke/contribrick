@@ -1,6 +1,6 @@
 # App Store listing
 
-What App Store Connect says about version 1.0 (build 3), which was released on December 26, 2026: [Contribrick on the App Store](https://apps.apple.com/app/contribrick/id6850547613). It first went to App Review on December 22. Apple asked for more information the same day, and it was resubmitted on December 24 with [these notes](#notes-for-app-review) and a screen recording. If you change something here, change it there too. [Releasing](../RELEASING.md) has the steps for the next build.
+What App Store Connect says about version 1.1 (build 4): [Contribrick on the App Store](https://apps.apple.com/app/contribrick/id6850547613). It was submitted on December 27, 2026 with [these notes](#notes-for-app-review) and a screen recording, and approved and released the same day. If you change something here, change it there too. [Releasing](../RELEASING.md) has the steps for the next build.
 
 ## Text
 
@@ -64,7 +64,7 @@ GOOD COMPANY
 Build more. Play more.
 ```
 
-**What's new** (for version 1.1, not in App Store Connect yet)
+**What's new** (for version 1.1)
 
 ```
 Share your daily result as a picture.
@@ -87,7 +87,9 @@ The game plays the same, and your scores and any game in progress are still ther
 | Marketing URL (optional) | https://madhukoseke.github.io/contribrick/ |
 | Privacy policy URL | https://madhukoseke.github.io/contribrick/privacy.html |
 | Copyright | 2026 Madhu Koseke |
-| Version | 1.0 |
+| Version | 1.1 |
+
+**For the next version:** change the Marketing URL to https://github.com/madhukoseke. The App Store shows it as the Developer Website, and App Store Connect locks it once a version is released.
 
 ## Screenshots
 
@@ -100,7 +102,7 @@ Taken on an iPhone 18 Pro simulator at 1206 by 2622, with the game playing itsel
 5. `5-share-card.png`
 6. `6-past-boards.png`
 
-These are for version 1.1. Numbers 2, 4, 5 and 6 are new, so upload them with it. The store shows the 1.0 set until then.
+These are the ones on the store for version 1.1.
 
 ## Answers given to Apple
 
@@ -128,7 +130,7 @@ The account holder confirmed these for version 1.0. Check them again if the app 
 
 This is the text for version 1.1. It goes in the **Notes** field, which holds 4,000 bytes. It starts with what changed, then answers the seven questions Apple asked about 1.0 on December 22, 2026 (Guideline 2.1, Information Needed), in the same order. If Apple asks again, it is also the reply.
 
-Attach a new screen recording, because the 1.0 one shows the old home screen. Make it on a real iPhone with the latest iOS and the build you submit, and start with opening the app. Show everything part 1 of the text lists, in that order, and correct the iPhone and iOS version there if they differ. Record it again if sign-in or the main screens change. GitHub's approval page shows your IP address and location, so cover those two lines before you send it.
+The recording doesn't carry over to a new version, so attach one each time. Make it on a real iPhone with the latest iOS and the build you submit, and start with opening the app. Make part 1 of the text match what the video shows, including the iPhone and iOS version. Record it again if sign-in or the main screens change. GitHub's approval page shows your IP address and location, so cover those two lines before you send it.
 
 There is no test account. GitHub allows one free account per person and doesn't let people share a login, so don't make a second one for Apple.
 
@@ -137,7 +139,7 @@ NEW IN 1.1
 A clearer home screen, a How to play page, and a picture of the daily result to share. The rules of the game and GitHub sign-in are the same as in 1.0.
 
 1. SCREEN RECORDING
-The attached video was recorded on an iPhone 13 Pro running iOS 27.3.1, with the submitted build. It starts with opening the app and shows playing today's daily board, sharing the result, saving the picture to Photos, My scores, signing in with GitHub, playing a wall made from a contribution graph, and signing out. Two lines on GitHub's page are covered because they showed the developer's IP address.
+The attached video was recorded on an iPhone 13 Pro running iOS 27.3.1, with the submitted build. It starts with opening the app. The day's scored run was already used, so it shows playing today's daily board with Play for fun, then the picture of the scored result, signing in with GitHub, playing a wall made from a contribution graph, and signing out. Two lines on GitHub's page are covered because they showed the developer's IP address.
 
 The app does not create accounts, so there is no registration or account deletion. Signing in with GitHub is optional. Signing out deletes the GitHub token and the contribution graph from the iPhone. Players can also remove Contribrick on GitHub under Settings, Applications. The app has no user-generated content, chat or paid content.
 
