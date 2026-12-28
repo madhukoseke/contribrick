@@ -190,6 +190,24 @@ struct DailyLogTests {
         #expect(log == before)
     }
 
+    @Test func abandonedTriesAreDroppedAfterAWeek() {
+        var log = DailyLog()
+        for day in [5, 6, 12] { log.save(run(day: day, seconds: 2).replay, day: day) }
+        #expect(log.status(of: 5, today: 12) == .open)
+        for day in [6, 12] {
+            guard case .unfinished = log.status(of: day, today: 12) else {
+                Issue.record("The try from day \(day) is gone")
+                continue
+            }
+        }
+        // Going back to an older try leaves the newer ones alone.
+        log.save(run(day: 6, seconds: 3).replay, day: 6)
+        guard case .unfinished = log.status(of: 12, today: 12) else {
+            Issue.record("The newer try is gone")
+            return
+        }
+    }
+
     @Test func olderBoardsStayOpen() {
         #expect(DailyLog().status(of: 3, today: 9) == .open)
     }

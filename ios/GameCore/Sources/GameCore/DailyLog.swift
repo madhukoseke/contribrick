@@ -17,6 +17,8 @@ public struct DailyLog: Sendable, Equatable, Codable {
     /// The highest points on each board that was finished, scored or not.
     public private(set) var bests: [Int: Int] = [:]
     private var unfinished: [Int: Replay] = [:]
+    /// How long an unfinished try is kept. Each one makes every save slower.
+    static let daysToFinish = 7
 
     public init() {}
 
@@ -34,6 +36,7 @@ public struct DailyLog: Sendable, Equatable, Codable {
     public mutating func save(_ replay: Replay, day: Int) {
         guard scores[day] == nil, replay.hasLaunched else { return }
         unfinished[day] = replay
+        unfinished = unfinished.filter { $0.key > day - Self.daysToFinish && $0.value.rulesVersion == Rules.version }
     }
 
     /// Ends the scored try. A second one for the same day changes nothing.

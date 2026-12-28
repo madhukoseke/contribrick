@@ -10,9 +10,9 @@ struct ScoresScreen: View {
         ScrollView {
             if top.isEmpty {
                 Text("No scores yet.\nA wall is waiting.")
-                    .font(.pixel(16)).lineSpacing(5)
+                    .font(.callout)
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(Color(Palette.muted))
+                    .foregroundStyle(Color(Palette.soft))
                     .padding(.top, 80)
             } else {
                 VStack(spacing: 0) {
