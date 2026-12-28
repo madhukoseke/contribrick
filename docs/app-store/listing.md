@@ -64,7 +64,7 @@ GOOD COMPANY
 Build more. Play more.
 ```
 
-**What's new** (draft for version 1.2, build 5)
+**What's new** (for version 1.2, build 5, not submitted yet)
 
 ```
 A small update that tidies things up.
@@ -141,25 +141,25 @@ The account holder confirmed these for version 1.0. Check them again if the app 
 
 ## Notes for App Review
 
-This is the text for version 1.1. It goes in the **Notes** field, which holds 4,000 bytes. It starts with what changed, then answers the seven questions Apple asked about 1.0 on December 22, 2026 (Guideline 2.1, Information Needed), in the same order. If Apple asks again, it is also the reply.
+This is the text for version 1.2. It goes in the **Notes** field, which holds 4,000 bytes. It starts with what changed, then answers the seven questions Apple asked about 1.0 on December 22, 2026 (Guideline 2.1, Information Needed), in the same order. If Apple asks again, it is also the reply.
 
 The recording doesn't carry over to a new version, so attach one each time. Make it on a real iPhone with the latest iOS and the build you submit, and start with opening the app. Make part 1 of the text match what the video shows, including the iPhone and iOS version. Record it again if sign-in or the main screens change. GitHub's approval page shows your IP address and location, so cover those two lines before you send it.
 
 There is no test account. GitHub allows one free account per person and doesn't let people share a login, so don't make a second one for Apple.
 
 ```
-NEW IN 1.1
-A clearer home screen, a How to play page, and a picture of the daily result to share. The rules of the game and GitHub sign-in are the same as in 1.0.
+NEW IN 1.2
+A small update: a Report a problem link and the app version in How to play, clearer text on the GitHub screen, and result stars that respect Reduce Motion. Unfinished daily runs are kept for about a week. The game rules and GitHub sign-in are the same as in 1.1.
 
 1. SCREEN RECORDING
-The attached video was recorded on an iPhone 13 Pro running iOS 27.3.1, with the submitted build. It starts with opening the app. The day's scored run was already used, so it shows playing today's daily board with Play for fun, then the picture of the scored result, signing in with GitHub, playing a wall made from a contribution graph, and signing out. Two lines on GitHub's page are covered because they showed the developer's IP address.
+The attached video was recorded on an iPhone 13 Pro running iOS 27.3.1, with the submitted build. It starts with opening the app. The day's scored run was already used, so it shows today's daily board with Play for fun, then signing in with GitHub, playing a wall made from a contribution graph, signing out, and the picture of the scored result. Two lines on GitHub's page are covered because they showed the developer's IP address.
 
 The app does not create accounts, so there is no registration or account deletion. Signing in with GitHub is optional. Signing out deletes the GitHub token and the contribution graph from the iPhone. Players can also remove Contribrick on GitHub under Settings, Applications. The app has no user-generated content, chat or paid content.
 
 2. PURPOSE AND AUDIENCE
-Contribrick is a one-thumb brick breaker. A game takes about a minute. It is for people who like short arcade games, and especially for software developers.
+Contribrick is a one-thumb brick breaker. A game takes about a minute. It is for people who like short arcade games, especially software developers.
 
-GitHub shows a person's work as a grid of colored squares, one for each day. Contribrick builds its walls from that shape: busy days are tougher bricks, and rest days charge a move that pulls the ball back. There is one new wall a day, the same for everyone, with no streaks, ads or notifications. People who use GitHub can also play walls made from their own graph.
+GitHub shows a person's work as a grid of colored squares, one for each day. Contribrick builds walls from that shape: busy days are tougher bricks, and rest days charge a move that pulls the ball back. There is one new wall a day, the same for everyone. GitHub users can also play walls made from their own graph.
 
 3. HOW TO USE IT
 No account, network connection or sample file is needed to play.
@@ -168,7 +168,7 @@ No account, network connection or sample file is needed to play.
 - Daily Challenge: tap Play on the home screen. The first run each day is scored. After that, tap Play for fun.
 - Sharing: after the scored run, tap Share result to see the picture. Share opens the iOS share sheet. Copy text copies a text version.
 - Photos: only if the player picks Save Image in the share sheet, iOS asks to add the picture to Photos. The app can't read the photo library.
-- Practice, Past boards, My scores and How to play open from the home screen.
+- Practice, Past boards, My scores and How to play open from the home screen. Report a problem, in How to play, opens our GitHub support page in Safari.
 - GitHub graph (optional): tap Play your GitHub graph, Sign in, then Open GitHub. Paste the code, which the app has already copied, and approve. Each quarter of the graph becomes a wall. Tap one to play. To sign out, tap the "..." button at the top right, then Sign out.
 
 Any GitHub account works. We can't supply a demo login because GitHub's terms do not allow one login to be shared by several people. An account with little activity may show "Not enough green for a wall yet", so the video shows this feature from start to finish.
