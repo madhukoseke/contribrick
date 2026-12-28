@@ -1,6 +1,10 @@
 import GameCore
 import SpriteKit
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 /// Every texture the field uses, drawn once in code and packed into one atlas so SpriteKit
 /// can draw most of the scene in a few batches. Sizes are in field units.

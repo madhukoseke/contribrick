@@ -1,6 +1,10 @@
 import GameCore
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 /// Colors for the wall, from a quiet day to the busiest. Matches `THEMES` in `js/00-core.js`.
 struct Theme {

@@ -1,5 +1,9 @@
 import GameCore
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 /// The still parts of the picture, drawn once per screen size: the dark glass, the glowing
 /// floor and the CRT look.
