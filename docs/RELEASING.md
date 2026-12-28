@@ -1,8 +1,8 @@
 # Releasing the iPhone app
 
-Version 1.0 (3) was released on December 26, 2026. The project is set to 1.1 (4) for the next upload.
+Version 1.1 (4) was released on December 27, 2026, the day it was submitted. The project is still set to 1.1 (4), so raise both numbers before the next upload.
 
-Version 1.0 went to App Review on December 22. Apple asked for more information the same day. The answers and a screen recording went back on December 24 with the same build.
+Version 1.0 (3) was released on December 26. It went to App Review on December 22, and Apple asked for more information the same day. The answers and a screen recording went back on December 24 with the same build.
 
 ## Pick the version
 
@@ -10,8 +10,8 @@ Both numbers are in `ios/Contribrick.xcodeproj`, once for Debug and once for Rel
 
 | What happened | Version (`MARKETING_VERSION`) | Build (`CURRENT_PROJECT_VERSION`) |
 |---|---|---|
-| Apple rejected 1.0 and it needs a code change | Keep 1.0 | 4 |
-| Apple approved 1.0 | 1.0.1 for fixes, 1.1 for something new | 4 |
+| Apple approved 1.1 | 1.1.1 for fixes, 1.2 for something new | 5 |
+| Apple rejected a version and it needs a code change | Keep it | One more than the last upload |
 | Any upload after that | Higher than the approved one | One more than the last upload |
 
 Apple never accepts the same build number twice for a version, even if the first one was rejected.
@@ -45,7 +45,7 @@ This sends that same build to App Store Connect, and refuses if `ios/` differs f
 - [ ] Install the build from TestFlight and play a daily board. For an update, install it over the old version and check that your scores are still there.
 - [ ] Open **Play your GitHub graph**. Sign out and back in if sign-in changed.
 - [ ] If drawing changed, run the speed test. See "Is SpriteKit fast enough?" in [the design](DESIGN.md).
-- [ ] In App Store Connect, attach the build, write "What's New", and compare the text with [the listing](app-store/listing.md).
+- [ ] In App Store Connect, attach the build, write "What's New", and compare the text and links with [the listing](app-store/listing.md).
 - [ ] Click **Add for Review**, then **Submit for Review**.
 
 Releases are manual: after approval, someone has to click **Release This Version**.
