@@ -106,7 +106,7 @@ The game plays the same, and your scores and any game in progress are still ther
 
 ## Screenshots
 
-Taken on an iPhone 18 Pro simulator at 1206 by 2622, with the game playing itself. Upload them in this order. The first three matter most, because they show in search results.
+Taken by `ios/screenshots.sh` on an iPhone 18 Pro simulator at 1206 by 2622, with the game playing itself. Upload them in this order. The first three matter most, because they show in search results.
 
 1. `1-gameplay.png`
 2. `2-daily-board.png`
@@ -143,7 +143,7 @@ The account holder confirmed these for version 1.0. Check them again if the app 
 
 This is the text for version 1.2. It goes in the **Notes** field, which holds 4,000 bytes. It starts with what changed, then answers the seven questions Apple asked about 1.0 on December 22, 2026 (Guideline 2.1, Information Needed), in the same order. If Apple asks again, it is also the reply.
 
-The recording doesn't carry over to a new version, so attach one each time. Make it on a real iPhone with the latest iOS and the build you submit, and start with opening the app. Make part 1 of the text match what the video shows, including the iPhone and iOS version. Record it again if sign-in or the main screens change. GitHub's approval page shows your IP address and location, so cover those two lines before you send it.
+The recording doesn't carry over to a new version, so attach one each time. Make it on a real iPhone with the latest iOS and the build you submit, and start with opening the app. Make part 1 of the text match what the video shows, including the iPhone and iOS version. Record it again if sign-in or the main screens change. GitHub's approval page shows your IP address and location, so cover those two lines with `ios/review-video.sh` before you send it.
 
 There is no test account. GitHub allows one free account per person and doesn't let people share a login, so don't make a second one for Apple.
 

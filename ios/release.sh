@@ -2,7 +2,9 @@
 # Makes the App Store build. docs/RELEASING.md explains when to use it.
 #
 #   ios/release.sh           test, build, sign and check. Uploads nothing.
-#   ios/release.sh upload    send the build that the last run checked to App Store Connect
+#   ios/release.sh upload    send the build that the last run checked to App Store Connect, and tag it
+#   ios/release.sh bump 1.3  set the version and raise the build number by one
+#   ios/release.sh bump      raise only the build number, for a rejected version
 set -euo pipefail
 cd "$(dirname "$0")"
 export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
@@ -18,6 +20,17 @@ setting() {
 }
 version=$(setting MARKETING_VERSION)
 build=$(setting CURRENT_PROJECT_VERSION)
+
+if [[ ${1:-} == bump ]]; then
+  new=${2:-$version}
+  [[ $# -le 2 && $new =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || fail "use a version like 1.3 or 1.3.1"
+  [[ $(printf '%s\n' "$version" "$new" | sort -V | tail -1) == "$new" ]] || fail "$new is lower than $version"
+  sed -i '' -e "s/MARKETING_VERSION = .*;/MARKETING_VERSION = $new;/" \
+    -e "s/CURRENT_PROJECT_VERSION = .*;/CURRENT_PROJECT_VERSION = $((build + 1));/" Contribrick.xcodeproj/project.pbxproj
+  echo "$version ($build) is now $(setting MARKETING_VERSION) ($(setting CURRENT_PROJECT_VERSION)). Nothing is committed."
+  exit
+fi
+
 team=$(sed -n 's/^DEVELOPMENT_TEAM *= *//p' Config/Local.xcconfig 2>/dev/null || true)
 [[ -n $team ]] || fail "set DEVELOPMENT_TEAM in ios/Config/Local.xcconfig. See Config/Base.xcconfig"
 
@@ -48,8 +61,16 @@ if [[ ${1:-} == upload ]]; then
   git fetch -q origin main
   [[ $(cat "$out/checked") == $(git rev-parse origin/main:ios) ]] \
     || fail "the checked build doesn't match ios/ on main. Merge first, then run ios/release.sh again"
+  # The tag records what Apple has, so nobody has to write it down. It also stops a second upload.
+  tag="ios-$version-$build"
+  commit=$(git rev-parse origin/main)
+  tagged=$(git ls-remote --tags origin "refs/tags/$tag") || fail "can't reach GitHub to check for the tag $tag"
+  [[ -z $tagged ]] || fail "$version ($build) was already uploaded. Run ios/release.sh bump"
   export_archive upload
   echo "Uploaded $version ($build). Apple still has to process it."
+  { git tag -f -a "$tag" -m "Uploaded $version ($build) to App Store Connect" "$commit" >/dev/null \
+    && git push -q origin "refs/tags/$tag" && echo "Tagged $tag"; } \
+    || echo "warning: the upload worked but the tag didn't. Run: git push origin refs/tags/$tag" >&2
   exit
 fi
 [[ $# -eq 0 ]] || fail "unknown option: $1"
