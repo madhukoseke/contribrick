@@ -82,7 +82,8 @@ jobs:
           -destination 'generic/platform=iOS'
           CODE_SIGNING_ALLOWED=NO
 
-  # The one check that `main` requires. Skipped jobs are fine, failed or cancelled ones are not.
+  # The one check that `main` requires. It asks for success instead of looking for failure, because
+  # a job that never got a Mac reports neither "failure" nor "cancelled" here.
   ios-ok:
     needs: [changes, rules-linux, mac]
     if: always()
@@ -91,7 +92,14 @@ jobs:
     steps:
       - name: Check the jobs above
         env:
-          BAD: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+          CHANGES: ${{ needs.changes.result }}
+          IOS: ${{ needs.changes.outputs.ios }}
+          RULES: ${{ needs.rules-linux.result }}
+          MAC: ${{ needs.mac.result }}
         run: |
-          echo "failed or cancelled: $BAD"
-          [[ $BAD == false ]]
+          echo "changes=$CHANGES ios=$IOS rules-linux=$RULES mac=$MAC"
+          case "$CHANGES $IOS $RULES $MAC" in
+            "success true success success") echo "Everything passed" ;;
+            "success false skipped skipped") echo "Nothing in ios/ changed" ;;
+            *) echo "::error::A job above did not pass. If no Mac was found, rerun the failed jobs."; exit 1 ;;
+          esac
