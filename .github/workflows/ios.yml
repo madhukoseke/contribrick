@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     paths: ['ios/**', '.github/workflows/ios.yml']
+  # No path filter here: `ios-ok` is a required check, so it has to report on every pull request.
   pull_request:
-    paths: ['ios/**', '.github/workflows/ios.yml']
 
 permissions:
   contents: read
@@ -15,9 +15,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Runs the same games as the macOS job. Both must reach the same fingerprint, or replays
+  # Decides whether a pull request needs the slow jobs below.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ios: ${{ steps.diff.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Look for iPhone app changes
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          # A pull request is checked out as a merge commit, so its first parent is the base branch.
+          if [[ $EVENT == pull_request ]]; then
+            files=$(git diff --name-only HEAD^1 HEAD -- ios .github/workflows/ios.yml)
+          else
+            files=all
+          fi
+          echo "${files:-nothing}"
+          if [[ -n $files ]]; then echo "ios=true"; else echo "ios=false"; fi >> "$GITHUB_OUTPUT"
+
+  # Runs the same games as the Mac job. Both must reach the same fingerprint, or replays
   # would play out differently from one platform to the next.
   rules-linux:
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -26,9 +52,12 @@ jobs:
         working-directory: ios/GameCore
         run: swift test -c release -Xswiftc -enable-testing
 
-  rules-macos:
+  # One job, because GitHub sometimes never finds a Mac and each extra job is another chance of that.
+  mac:
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
     runs-on: xcode-27
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
@@ -36,14 +65,6 @@ jobs:
       - name: Test the game rules
         working-directory: ios/GameCore
         run: swift test -c release -Xswiftc -enable-testing
-
-  app:
-    runs-on: xcode-27
-    timeout-minutes: 20
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
-    steps:
-      - uses: actions/checkout@v4
       - name: Build for the simulator
         run: >
           xcodebuild build
@@ -51,3 +72,34 @@ jobs:
           -scheme Contribrick
           -destination 'generic/platform=iOS Simulator'
           CODE_SIGNING_ALLOWED=NO
+      # Debug builds include code the store build leaves out, which can hide a mistake.
+      - name: Build the release version
+        run: >
+          xcodebuild build
+          -project ios/Contribrick.xcodeproj
+          -scheme Contribrick
+          -configuration Release
+          -destination 'generic/platform=iOS'
+          CODE_SIGNING_ALLOWED=NO
+
+  # The one check that `main` requires. It asks for success instead of looking for failure, because
+  # a job that never got a Mac reports neither "failure" nor "cancelled" here.
+  ios-ok:
+    needs: [changes, rules-linux, mac]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the jobs above
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          IOS: ${{ needs.changes.outputs.ios }}
+          RULES: ${{ needs.rules-linux.result }}
+          MAC: ${{ needs.mac.result }}
+        run: |
+          echo "changes=$CHANGES ios=$IOS rules-linux=$RULES mac=$MAC"
+          case "$CHANGES $IOS $RULES $MAC" in
+            "success true success success") echo "Everything passed" ;;
+            "success false skipped skipped") echo "Nothing in ios/ changed" ;;
+            *) echo "::error::A job above did not pass. If no Mac was found, rerun the failed jobs."; exit 1 ;;
+          esac

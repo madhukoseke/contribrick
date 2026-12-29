@@ -3,6 +3,16 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    # Everything the site is made from. Add new inputs here, or changes to them won't be published.
+    paths:
+      - 'js/**'
+      - 'fonts/fonts.json'
+      - 'styles.css'
+      - 'index.template.html'
+      - 'build.py'
+      - 'assets/og.png'
+      - 'privacy.html'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:

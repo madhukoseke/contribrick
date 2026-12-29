@@ -10,6 +10,9 @@ Contribrick.html
 GitBreakout.html
 demo/*.mp4
 
+# Claude Code
+.claude/worktrees/
+
 # iOS
 .build/
 DerivedData/

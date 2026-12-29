@@ -126,7 +126,7 @@ The smoke test needs Node and no npm packages. It runs the game in a mocked DOM 
 - level clear, moving on to the next level, game over and pause
 - a full AI-played level
 
-GitHub Actions runs the same check on every pull request and every push to `main`.
+GitHub Actions runs the same check on every pull request and every push to `main`. Pull requests that touch `ios/` also test the game rules and build the iPhone app.
 
 ## Debug API
 
@@ -156,7 +156,7 @@ Recorded videos in `demo/` are git-ignored.
 
 ## Deployment
 
-Every push to `main` builds the bundle, runs the smoke test, and publishes it to GitHub Pages (`.github/workflows/pages.yml`).
+Every push to `main` that changes the web game builds the bundle, runs the smoke test, and publishes it to GitHub Pages. The files that count are listed in `.github/workflows/pages.yml`. To publish by hand, run that workflow from the Actions tab.
 
 ## Rebuilding the fonts
 
