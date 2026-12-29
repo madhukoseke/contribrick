@@ -531,6 +531,10 @@ struct DailyActions: View {
         }
         .frame(maxWidth: 360)
         .sheet(isPresented: $isSharing) { ShareSheet(day: day, score: score) }
+        #if DEBUG
+        // Launch with `-share` to open the picture. ios/screenshots.sh uses it.
+        .onAppear { if ProcessInfo.processInfo.arguments.contains("-share") { isSharing = true } }
+        #endif
     }
 }
 
